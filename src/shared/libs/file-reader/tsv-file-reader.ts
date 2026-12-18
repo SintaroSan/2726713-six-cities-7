@@ -1,28 +1,23 @@
-import { readFileSync } from 'node:fs';
+import { createReadStream } from 'node:fs';
+import { EventEmitter } from 'node:events';
 import { FileReader } from './file-reader.interface.js';
 import { City, Good, Offer, OfferType, User, UserType } from '../../types/index.js';
 
 // Сколько колонок в одной строке TSV (порядок — в parseLineToOffer)
 const COLUMNS_COUNT = 20;
 
-export class TSVFileReader implements FileReader {
-  private rawData = '';
+// Размер куска, который поток читает с диска за раз: 16 КБ
+const CHUNK_SIZE = 16 * 1024;
 
+// Читает TSV по кускам и сообщает о каждой строке событиями:
+//   'line' — разобрана очередная строка (передаётся объект Offer)
+//   'end'  — файл прочитан (передаётся количество строк)
+// В памяти одновременно лежит только текущий кусок, поэтому размер файла не важен.
+export class TSVFileReader extends EventEmitter implements FileReader {
   constructor(
     private readonly filename: string
-  ) {}
-
-  private validateRawData(): void {
-    if (!this.rawData) {
-      throw new Error('File was not read');
-    }
-  }
-
-  private parseRawDataToOffers(): Offer[] {
-    return this.rawData
-      .split('\n')
-      .filter((row) => row.trim().length > 0)
-      .map((line, index) => this.parseLineToOffer(line, index + 1));
+  ) {
+    super();
   }
 
   private parseLineToOffer(line: string, lineNumber: number): Offer {
@@ -99,12 +94,42 @@ export class TSVFileReader implements FileReader {
     };
   }
 
-  public read(): void {
-    this.rawData = readFileSync(this.filename, { encoding: 'utf-8' });
-  }
+  public async read(): Promise<void> {
+    // encoding: 'utf-8' — поток сам склеит русскую букву, если её байты попали в разные куски
+    const readStream = createReadStream(this.filename, {
+      highWaterMark: CHUNK_SIZE,
+      encoding: 'utf-8',
+    });
 
-  public toArray(): Offer[] {
-    this.validateRawData();
-    return this.parseRawDataToOffers();
+    let remainingData = ''; // хвост куска: начало строки, конец которой придёт в следующем куске
+    let lineNumber = 0;
+    let importedRowCount = 0;
+
+    const processRow = (row: string) => {
+      lineNumber++;
+
+      if (row.trim().length === 0) {
+        return;
+      }
+
+      this.emit('line', this.parseLineToOffer(row, lineNumber));
+      importedRowCount++;
+    };
+
+    for await (const chunk of readStream) {
+      remainingData += chunk;
+      let nextLinePosition = remainingData.indexOf('\n');
+
+      while (nextLinePosition >= 0) {
+        processRow(remainingData.slice(0, nextLinePosition));
+        remainingData = remainingData.slice(nextLinePosition + 1);
+        nextLinePosition = remainingData.indexOf('\n');
+      }
+    }
+
+    // Последняя строка, если в конце файла нет перевода строки
+    processRow(remainingData);
+
+    this.emit('end', importedRowCount);
   }
 }
