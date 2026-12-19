@@ -45,10 +45,9 @@ export class OfferEntity extends defaultClasses.TimeStamps {
   @prop({ required: true, default: false })
   public isPremium!: boolean;
 
-  @prop({ required: true, default: false })
-  public isFavorite!: boolean;
-
-  @prop({ required: true, min: 1, max: 5 })
+  // Средняя оценка по комментариям. 0 — оценок ещё нет.
+  // Флага «Избранное» в документе нет: он свой у каждого пользователя и вычисляется при ответе
+  @prop({ required: true, default: 0, min: 0, max: 5 })
   public rating!: number;
 
   @prop({ required: true, type: () => String, enum: OfferType })
@@ -70,8 +69,8 @@ export class OfferEntity extends defaultClasses.TimeStamps {
   @prop({ required: true, ref: () => UserEntity })
   public authorId!: Ref<UserEntity>;
 
-  // Считается автоматически: при создании 0, позже будет обновляться при добавлении комментариев
-  @prop({ default: 0 })
+  // Считается автоматически: +1 при каждом новом комментарии
+  @prop({ required: true, default: 0 })
   public commentsCount!: number;
 
   @prop({ required: true, type: () => LocationEntity })

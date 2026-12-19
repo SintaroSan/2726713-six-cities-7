@@ -4,16 +4,18 @@ import { Container } from 'inversify';
 import { createRestApplicationContainer, RestApplication } from './rest/index.js';
 import { createUserContainer } from './shared/modules/user/index.js';
 import { createOfferContainer } from './shared/modules/offer/index.js';
+import { createCommentContainer } from './shared/modules/comment/index.js';
 import { Logger } from './shared/libs/logger/index.js';
 import { Component } from './shared/types/index.js';
 
 async function bootstrap() {
-  // Общий контейнер собирается из модулей: приложение, пользователи, предложения
+  // Общий контейнер собирается из модулей: приложение, пользователи, предложения, комментарии
   const container = new Container();
   container.load(
     createRestApplicationContainer(),
     createUserContainer(),
     createOfferContainer(),
+    createCommentContainer(),
   );
 
   const logger = container.get<Logger>(Component.Logger);

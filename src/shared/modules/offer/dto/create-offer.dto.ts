@@ -1,7 +1,9 @@
 import { City, Good, Location, OfferType } from '../../../types/index.js';
 
 // Данные для создания предложения.
-// Вместо объекта автора — его id; commentsCount не передаётся, он считается автоматически
+// Вместо объекта автора — его id. commentsCount и isFavorite не передаются:
+// счётчик ведёт сервер, избранное своё у каждого пользователя.
+// rating передаёт только импорт моковых данных; новое предложение начинает с 0
 export class CreateOfferDto {
   public title!: string;
   public description!: string;
@@ -10,8 +12,7 @@ export class CreateOfferDto {
   public previewImage!: string;
   public images!: string[];
   public isPremium!: boolean;
-  public isFavorite!: boolean;
-  public rating!: number;
+  public rating?: number;
   public type!: OfferType;
   public bedrooms!: number;
   public maxAdults!: number;
