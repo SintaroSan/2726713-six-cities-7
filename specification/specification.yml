@@ -1,11 +1,7 @@
 openapi: 3.0.3
 info:
-  title: API сервер для проекта «Шесть городов»
-  description: Список ресурсов и маршрутов сервера «Шесть городов».
+  title: API сервер для проекта HTML Academy
   version: 1.0.0
-  contact:
-    name: SintaroSan
-    url: https://github.com/SintaroSan
 servers:
   - url: http://localhost:4000
 
