@@ -1,6 +1,9 @@
-import { defaultClasses, getModelForClass, modelOptions, prop } from '@typegoose/typegoose';
+import { defaultClasses, getModelForClass, modelOptions, prop, Ref } from '@typegoose/typegoose';
+import { Types } from 'mongoose';
 import { User, UserType } from '../../types/index.js';
 import { createSHA256 } from '../../helpers/index.js';
+// Только тип: импорт класса в рантайме создал бы цикл user ↔ offer
+import type { OfferEntity } from '../offer/offer.entity.js';
 
 // Добавляет к типу сущности служебные поля документа: _id и id
 // eslint-disable-next-line @typescript-eslint/no-empty-interface
@@ -31,6 +34,10 @@ export class UserEntity extends defaultClasses.TimeStamps implements User {
 
   @prop({ required: true, type: () => String, enum: UserType })
   public type!: UserType;
+
+  // Избранные предложения. Ссылка по имени модели — по той же причине, что и import type выше
+  @prop({ ref: 'OfferEntity', type: () => [Types.ObjectId], default: [] })
+  public favorites!: Ref<OfferEntity>[];
 
   constructor(userData: User) {
     super();
