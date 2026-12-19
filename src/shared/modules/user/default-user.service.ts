@@ -6,6 +6,7 @@ import { CreateUserDto } from './dto/create-user.dto.js';
 import { UpdateUserDto } from './dto/update-user.dto.js';
 import { Logger } from '../../libs/logger/index.js';
 import { Component } from '../../types/index.js';
+import { createSHA256 } from '../../helpers/index.js';
 
 @injectable()
 export class DefaultUserService implements UserService {
@@ -69,5 +70,16 @@ export class DefaultUserService implements UserService {
     user?.favorites.forEach((offerId) => favoriteIds.add(offerId.toString()));
 
     return favoriteIds;
+  }
+
+  // Пользователь, если email и пароль верны; иначе null
+  public async verifyPassword(email: string, password: string, salt: string): Promise<DocumentType<UserEntity> | null> {
+    const user = await this.findByEmail(email);
+
+    if (user && user.getPassword() === createSHA256(password, salt)) {
+      return user;
+    }
+
+    return null;
   }
 }

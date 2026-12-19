@@ -12,4 +12,5 @@ export interface UserService {
   addToFavorites(userId: string, offerId: string): Promise<DocumentType<UserEntity> | null>;
   removeFromFavorites(userId: string, offerId: string): Promise<DocumentType<UserEntity> | null>;
   findFavoriteIds(userId: string): Promise<Set<string>>;
+  verifyPassword(email: string, password: string, salt: string): Promise<DocumentType<UserEntity> | null>;
 }

@@ -30,7 +30,8 @@ export class OfferEntity extends defaultClasses.TimeStamps {
   @prop({ required: true, trim: true, minlength: 20, maxlength: 1024 })
   public description!: string;
 
-  @prop({ required: true })
+  // По умолчанию — момент создания; импорт передаёт дату из TSV
+  @prop({ required: true, default: () => new Date() })
   public postDate!: Date;
 
   @prop({ required: true, type: () => String, enum: City })
