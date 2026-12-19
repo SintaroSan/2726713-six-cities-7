@@ -37,7 +37,7 @@ export class VersionCommand implements Command {
     return '--version';
   }
 
-  public execute(..._parameters: string[]): void {
+  public execute(): void {
     try {
       const version = this.readVersion();
       console.info(chalk.green(version));
