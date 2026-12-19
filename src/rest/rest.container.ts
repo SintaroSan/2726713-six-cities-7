@@ -3,15 +3,17 @@ import { RestApplication } from './rest.application.js';
 import { Logger, PinoLogger } from '../shared/libs/logger/index.js';
 import { Config, RestConfig, RestSchema } from '../shared/libs/config/index.js';
 import { DatabaseClient, MongoDatabaseClient } from '../shared/libs/database-client/index.js';
+import { AppExceptionFilter, ExceptionFilter } from '../shared/libs/rest/index.js';
 import { Component } from '../shared/types/index.js';
 
-// Зависимости уровня приложения: само приложение, логгер, конфигурация, клиент базы данных.
-// inSingletonScope — один экземпляр на всё приложение.
+// Зависимости уровня приложения: само приложение, логгер, конфигурация, клиент базы данных,
+// фильтр исключений. inSingletonScope — один экземпляр на всё приложение.
 export function createRestApplicationContainer(): ContainerModule {
   return new ContainerModule((bind) => {
     bind<RestApplication>(Component.RestApplication).to(RestApplication).inSingletonScope();
     bind<Logger>(Component.Logger).to(PinoLogger).inSingletonScope();
     bind<Config<RestSchema>>(Component.Config).to(RestConfig).inSingletonScope();
     bind<DatabaseClient>(Component.DatabaseClient).to(MongoDatabaseClient).inSingletonScope();
+    bind<ExceptionFilter>(Component.ExceptionFilter).to(AppExceptionFilter).inSingletonScope();
   });
 }
