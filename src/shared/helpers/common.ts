@@ -1,6 +1,6 @@
 // Случайное число в диапазоне [min, max] с заданным количеством знаков после запятой
-export function generateRandomValue(min: number, max: number, numAfterDigit = 0): number {
-  return Number((Math.random() * (max - min) + min).toFixed(numAfterDigit));
+export function generateRandomValue(min: number, max: number, fractionDigits = 0): number {
+  return Number((Math.random() * (max - min) + min).toFixed(fractionDigits));
 }
 
 // Случайный элемент массива
@@ -11,15 +11,15 @@ export function getRandomItem<T>(items: T[]): T {
 // count случайных неповторяющихся элементов массива.
 // Если count не указан — случайное количество от 1 до items.length.
 export function getRandomItems<T>(items: T[], count = generateRandomValue(1, items.length)): T[] {
-  const shuffled = [...items];
+  const shuffledItems = [...items];
 
   // Перемешивание Фишера — Йетса
-  for (let i = shuffled.length - 1; i > 0; i--) {
+  for (let i = shuffledItems.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1));
-    [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+    [shuffledItems[i], shuffledItems[j]] = [shuffledItems[j], shuffledItems[i]];
   }
 
-  return shuffled.slice(0, count);
+  return shuffledItems.slice(0, count);
 }
 
 export function getRandomBoolean(): boolean {

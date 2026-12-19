@@ -14,20 +14,20 @@ export class PinoLogger implements Logger {
     this.logger = pino();
   }
 
-  public info(message: string, ...args: unknown[]): void {
-    this.logger.info(message, ...args);
+  public info(message: string, ...details: unknown[]): void {
+    this.logger.info(message, ...details);
   }
 
-  public warn(message: string, ...args: unknown[]): void {
-    this.logger.warn(message, ...args);
+  public warn(message: string, ...details: unknown[]): void {
+    this.logger.warn(message, ...details);
   }
 
-  public error(message: string, error: Error, ...args: unknown[]): void {
+  public error(message: string, error: Error, ...details: unknown[]): void {
     // Первым аргументом pino принимает объект: так в лог попадут стек и тип ошибки
-    this.logger.error(error, message, ...args);
+    this.logger.error(error, message, ...details);
   }
 
-  public debug(message: string, ...args: unknown[]): void {
-    this.logger.debug(message, ...args);
+  public debug(message: string, ...details: unknown[]): void {
+    this.logger.debug(message, ...details);
   }
 }

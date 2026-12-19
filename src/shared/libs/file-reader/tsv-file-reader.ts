@@ -10,7 +10,9 @@ const COLUMNS_COUNT = 20;
 const CHUNK_SIZE = 16 * 1024;
 
 // Читает TSV по кускам и сообщает о каждой строке событиями:
-//   'line' — разобрана очередная строка (передаётся объект Offer)
+//   'line' — разобрана очередная строка. Аргументы: объект Offer, resolve, reject.
+//            Обработчик вызывает resolve(), когда закончил (например, сохранил в базу),
+//            или reject(error) при ошибке. Пока обработчик не закончил, чтение стоит на паузе.
 //   'end'  — файл прочитан (передаётся количество строк)
 // В памяти одновременно лежит только текущий кусок, поэтому размер файла не важен.
 export class TSVFileReader extends EventEmitter implements FileReader {
@@ -105,14 +107,23 @@ export class TSVFileReader extends EventEmitter implements FileReader {
     let lineNumber = 0;
     let importedRowCount = 0;
 
-    const processRow = (row: string) => {
+    const processRow = async (row: string): Promise<void> => {
       lineNumber++;
 
       if (row.trim().length === 0) {
         return;
       }
 
-      this.emit('line', this.parseLineToOffer(row, lineNumber));
+      const offer = this.parseLineToOffer(row, lineNumber);
+
+      // Ждём, пока подписчик обработает строку: так база не захлебнётся,
+      // а в памяти не накопятся миллионы ещё не сохранённых предложений
+      await new Promise<void>((resolve, reject) => {
+        if (!this.emit('line', offer, resolve, reject)) {
+          resolve(); // на событие никто не подписан — ждать некого
+        }
+      });
+
       importedRowCount++;
     };
 
@@ -121,14 +132,14 @@ export class TSVFileReader extends EventEmitter implements FileReader {
       let nextLinePosition = remainingData.indexOf('\n');
 
       while (nextLinePosition >= 0) {
-        processRow(remainingData.slice(0, nextLinePosition));
+        await processRow(remainingData.slice(0, nextLinePosition));
         remainingData = remainingData.slice(nextLinePosition + 1);
         nextLinePosition = remainingData.indexOf('\n');
       }
     }
 
     // Последняя строка, если в конце файла нет перевода строки
-    processRow(remainingData);
+    await processRow(remainingData);
 
     this.emit('end', importedRowCount);
   }
