@@ -7,4 +7,5 @@ export type { OfferService } from './offer-service.interface.js';
 export { DefaultOfferService } from './default-offer.service.js';
 export { OfferController } from './offer.controller.js';
 export { CityController } from './city.controller.js';
+export { markFavorite, markFavorites, findCurrentUserFavoriteIds } from './offer-favorites.js';
 export { createOfferContainer } from './offer.container.js';

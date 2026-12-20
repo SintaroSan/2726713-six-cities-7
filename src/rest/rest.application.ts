@@ -4,7 +4,8 @@ import { inject, injectable } from 'inversify';
 import { Logger } from '../shared/libs/logger/index.js';
 import { Config, RestSchema } from '../shared/libs/config/index.js';
 import { DatabaseClient } from '../shared/libs/database-client/index.js';
-import { ExceptionFilter, HttpController, NotFoundError } from '../shared/libs/rest/index.js';
+import { ExceptionFilter, HttpController, NotFoundError, toRequestHandler } from '../shared/libs/rest/index.js';
+import { CurrentUserMiddleware, UserService } from '../shared/modules/user/index.js';
 import { Component } from '../shared/types/index.js';
 import { getMongoURI } from '../shared/helpers/index.js';
 
@@ -21,6 +22,9 @@ export class RestApplication {
     @inject(Component.CityController) private readonly cityController: HttpController,
     @inject(Component.UserController) private readonly userController: HttpController,
     @inject(Component.AuthController) private readonly authController: HttpController,
+    @inject(Component.CommentController) private readonly commentController: HttpController,
+    @inject(Component.FavoriteController) private readonly favoriteController: HttpController,
+    @inject(Component.UserService) private readonly userService: UserService,
   ) {}
 
   private async initDatabase(): Promise<void> {
@@ -36,14 +40,18 @@ export class RestApplication {
   }
 
   // Middleware уровня приложения: разбор тела запроса в формате JSON
+  // и (временно, до JWT) определение текущего пользователя по заголовку X-User-Id
   private initMiddleware(): void {
     this.server.use(express.json());
+    this.server.use(toRequestHandler(new CurrentUserMiddleware(this.userService)));
   }
 
   // Адреса ресурсов — как в specification/specification.yml
   private initControllers(): void {
+    this.server.use('/offers/:offerId/comments', this.commentController.router);
     this.server.use('/offers', this.offerController.router);
     this.server.use('/cities', this.cityController.router);
+    this.server.use('/users/me/favorites', this.favoriteController.router);
     this.server.use('/users', this.userController.router);
     this.server.use('/auth', this.authController.router);
 
