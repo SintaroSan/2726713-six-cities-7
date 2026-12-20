@@ -42,8 +42,6 @@ export class RestApplication {
     return this.databaseClient.connect(mongoUri);
   }
 
-  // Раздача файлов: загруженные пользователями (UPLOAD_DIRECTORY) и файлы проекта (аватар по умолчанию).
-  // Подключается первой: запросам за файлами не нужны разбор JSON и определение пользователя
   private async initStaticFiles(): Promise<void> {
     const uploadDirectory = resolve(this.config.get('UPLOAD_DIRECTORY'));
     await mkdir(uploadDirectory, { recursive: true });
@@ -53,14 +51,11 @@ export class RestApplication {
     this.logger.info(`Uploaded files: ${uploadDirectory} → ${UPLOAD_ROUTE}`);
   }
 
-  // Middleware уровня приложения: разбор тела запроса в формате JSON
-  // и (временно, до JWT) определение текущего пользователя по заголовку X-User-Id
   private initMiddleware(): void {
     this.server.use(express.json());
     this.server.use(toRequestHandler(new CurrentUserMiddleware(this.userService)));
   }
 
-  // Адреса ресурсов — как в specification/specification.yml
   private initControllers(): void {
     this.server.use('/offers/:offerId/comments', this.commentController.router);
     this.server.use('/offers', this.offerController.router);
@@ -69,14 +64,11 @@ export class RestApplication {
     this.server.use('/users', this.userController.router);
     this.server.use('/auth', this.authController.router);
 
-    // Запрос, который не подошёл ни к одному маршруту, — 404 в общем формате ошибок.
-    // Исключение из middleware Express сам передаёт в обработчик ошибок
     this.server.use((req: Request) => {
       throw new NotFoundError(`Route ${req.method} ${req.originalUrl} not found`);
     });
   }
 
-  // Express узнаёт обработчик ошибок по четырём параметрам
   private initExceptionFilters(): void {
     this.server.use((error: Error, req: Request, res: Response, next: NextFunction) => {
       this.exceptionFilter.catch(error, req, res, next);
@@ -85,7 +77,6 @@ export class RestApplication {
 
   private async initServer(): Promise<void> {
     const httpServer = this.server.listen(this.config.get('PORT'));
-    // Ошибка запуска (например, порт занят) придёт событием error — once превратит её в исключение
     await once(httpServer, 'listening');
   }
 

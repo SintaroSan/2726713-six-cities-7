@@ -1,4 +1,3 @@
-// Тип ошибки в ответе клиенту (поле type, см. схему Error в specification.yml)
 export enum ErrorType {
   Validation = 'VALIDATION_ERROR',
   Authorization = 'AUTHORIZATION_ERROR',

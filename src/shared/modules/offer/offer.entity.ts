@@ -2,7 +2,6 @@ import { defaultClasses, getModelForClass, modelOptions, prop, Ref } from '@type
 import { City, Good, OfferType } from '../../types/index.js';
 import { UserEntity } from '../user/index.js';
 
-// Координаты — вложенный объект без собственного _id
 @modelOptions({ schemaOptions: { _id: false } })
 export class LocationEntity {
   @prop({ required: true })
@@ -12,17 +11,12 @@ export class LocationEntity {
   public longitude!: number;
 }
 
-// Добавляет к типу сущности служебные поля документа: _id и id
-// eslint-disable-next-line @typescript-eslint/no-empty-interface
-export interface OfferEntity extends defaultClasses.Base {}
-
 @modelOptions({
   schemaOptions: {
     collection: 'offers',
     timestamps: true,
   },
 })
-// eslint-disable-next-line @typescript-eslint/no-unsafe-declaration-merging
 export class OfferEntity extends defaultClasses.TimeStamps {
   @prop({ required: true, trim: true, minlength: 10, maxlength: 100 })
   public title!: string;
@@ -30,7 +24,6 @@ export class OfferEntity extends defaultClasses.TimeStamps {
   @prop({ required: true, trim: true, minlength: 20, maxlength: 1024 })
   public description!: string;
 
-  // По умолчанию — момент создания; импорт передаёт дату из TSV
   @prop({ required: true, default: () => new Date() })
   public postDate!: Date;
 
@@ -46,8 +39,6 @@ export class OfferEntity extends defaultClasses.TimeStamps {
   @prop({ required: true, default: false })
   public isPremium!: boolean;
 
-  // Средняя оценка по комментариям. 0 — оценок ещё нет.
-  // Флага «Избранное» в документе нет: он свой у каждого пользователя и вычисляется при ответе
   @prop({ required: true, default: 0, min: 0, max: 5 })
   public rating!: number;
 
@@ -66,11 +57,9 @@ export class OfferEntity extends defaultClasses.TimeStamps {
   @prop({ required: true, type: () => [String], enum: Good })
   public goods!: Good[];
 
-  // Ссылка на документ из коллекции users (хранится ObjectId автора)
   @prop({ required: true, ref: () => UserEntity })
   public authorId!: Ref<UserEntity>;
 
-  // Считается автоматически: +1 при каждом новом комментарии
   @prop({ required: true, default: 0 })
   public commentsCount!: number;
 

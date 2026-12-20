@@ -5,10 +5,8 @@ import { Middleware } from './middleware.interface.js';
 import { BadRequestError, ValidationError } from '../errors/http-error.js';
 import { ValidationErrorDetail } from '../types/validation-error-detail.type.js';
 
-// Значения этих полей не возвращаются в ответе об ошибке
 const HIDDEN_VALUE_PROPERTIES = new Set(['password']);
 
-// Ошибки вложенных объектов (например, location.latitude) разворачиваются в плоский список
 function collectDetails(errors: ClassValidatorError[], parentPath = ''): ValidationErrorDetail[] {
   return errors.flatMap((error) => {
     const property = parentPath ? `${parentPath}.${error.property}` : error.property;
@@ -21,9 +19,6 @@ function collectDetails(errors: ClassValidatorError[], parentPath = ''): Validat
   });
 }
 
-// Проверяет тело запроса по правилам DTO (декораторы class-validator).
-// Поля без правил отбрасываются (whitelist): клиент не может сам выставить, например, рейтинг.
-// Дальше обработчик получает в req.body уже очищенный экземпляр DTO
 export class ValidateDtoMiddleware implements Middleware {
   constructor(
     private readonly dtoClass: ClassConstructor<object>

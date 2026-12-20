@@ -18,11 +18,6 @@ import { LocationDto } from './location.dto.js';
 import { OFFER_IMAGES_COUNT } from '../offer.constant.js';
 import { City, Good, OfferType } from '../../../types/index.js';
 
-// Данные для создания предложения.
-// Правила валидации стоят только у полей, которые передаёт клиент. authorId, postDate и rating
-// без правил: из тела запроса они отбрасываются (автор — текущий пользователь, дата — момент
-// создания, рейтинг — 0). Импорт моковых данных передаёт их напрямую, минуя валидацию.
-// commentsCount и isFavorite не передаются вовсе: счётчик ведёт сервер, избранное своё у каждого
 export class CreateOfferDto {
   @IsString()
   @Length(10, 100)

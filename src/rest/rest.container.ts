@@ -6,8 +6,6 @@ import { DatabaseClient, MongoDatabaseClient } from '../shared/libs/database-cli
 import { AppExceptionFilter, ExceptionFilter } from '../shared/libs/rest/index.js';
 import { Component } from '../shared/types/index.js';
 
-// Зависимости уровня приложения: само приложение, логгер, конфигурация, клиент базы данных,
-// фильтр исключений. inSingletonScope — один экземпляр на всё приложение.
 export function createRestApplicationContainer(): ContainerModule {
   return new ContainerModule((bind) => {
     bind<RestApplication>(Component.RestApplication).to(RestApplication).inSingletonScope();

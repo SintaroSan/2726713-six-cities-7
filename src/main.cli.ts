@@ -1,5 +1,4 @@
 #!/usr/bin/env node
-// reflect-metadata нужен классам с декораторами inversify (сервисы, клиент базы данных)
 import 'reflect-metadata';
 import {
   CLIApplication,

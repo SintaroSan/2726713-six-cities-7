@@ -1,7 +1,6 @@
 import convict from 'convict';
 import validator from 'convict-format-with-validator';
 
-// Добавляем в convict форматы из validator.js: ipaddress, email, url и другие
 convict.addFormats(validator);
 
 export type RestSchema = {
@@ -15,8 +14,6 @@ export type RestSchema = {
   UPLOAD_DIRECTORY: string;
 };
 
-// default: null — значения по умолчанию нет, переменная обязательна.
-// Если её не задать, validate() выбросит ошибку.
 export const configRestSchema = convict<RestSchema>({
   PORT: {
     doc: 'Port for incoming connections',

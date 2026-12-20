@@ -49,8 +49,6 @@ export class UserController extends Controller {
       handler: this.create,
       middlewares: [new ValidateDtoMiddleware(CreateUserDto)],
     });
-    // Обращение к базе (существование пользователя) — последним; если оно или обработчик
-    // завершатся ошибкой, уже сохранённый файл удалит фильтр исключений
     this.addRoute({
       path: '/:userId/avatar',
       method: HttpMethod.Post,
@@ -69,7 +67,6 @@ export class UserController extends Controller {
     });
   }
 
-  // Прежний файл аватара больше не нужен. Если удалить не вышло — новый аватар всё равно сохранён
   private async removePreviousAvatar(avatarPath?: string): Promise<void> {
     if (!isUploadedAvatar(avatarPath)) {
       return;
@@ -84,7 +81,6 @@ export class UserController extends Controller {
     }
   }
 
-  // Регистрация: только для анонимных клиентов (ТЗ 5.8.3), email уникален (ТЗ 5.8.4)
   public async create(req: Request<unknown, unknown, CreateUserDto>, res: Response): Promise<void> {
     if (getCurrentUserId(req)) {
       throw new ForbiddenError('Only anonymous clients can register');
@@ -100,7 +96,6 @@ export class UserController extends Controller {
     this.created(res, mapToResponse(UserRdo, user));
   }
 
-  // Загрузить можно только свой аватар; в базе хранится имя файла
   public async uploadAvatar(req: Request<UserParams>, res: Response): Promise<void> {
     const { userId } = req.params;
 

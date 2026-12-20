@@ -2,7 +2,6 @@ import { Expose, Transform } from 'class-transformer';
 import { getAvatarUrl } from '../avatar-path.js';
 import { UserType } from '../../../types/index.js';
 
-// Пользователь в ответе: без пароля и избранного (ТЗ 5.8.6, 5.11.3)
 export class UserRdo {
   @Expose()
   public id!: string;

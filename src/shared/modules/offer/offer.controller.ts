@@ -72,7 +72,6 @@ export class OfferController extends Controller {
     });
   }
 
-  // limit необязателен; если передан — целое число больше 0
   private parseLimit(limit?: string): number | undefined {
     if (limit === undefined) {
       return undefined;
@@ -87,7 +86,6 @@ export class OfferController extends Controller {
     return parsedLimit;
   }
 
-  // Редактировать и удалять можно только своё предложение (ТЗ 5.2.3, 5.3.2)
   private checkAuthor(offer: DocumentType<OfferEntity>, userId: string): void {
     const authorId = isDocument(offer.authorId) ? offer.authorId.id : String(offer.authorId);
 
@@ -105,7 +103,6 @@ export class OfferController extends Controller {
   public async create(req: Request<unknown, unknown, CreateOfferDto>, res: Response): Promise<void> {
     const authorId = requireCurrentUserId(req);
     const offer = await this.offerService.create({ ...req.body, authorId });
-    // Повторное чтение — чтобы вернуть предложение вместе с данными автора
     const createdOffer = await this.offerService.findById(offer.id);
     this.created(res, mapToResponse(OfferRdo, markFavorite(createdOffer, false)));
   }

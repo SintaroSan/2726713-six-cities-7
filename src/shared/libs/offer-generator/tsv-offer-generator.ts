@@ -8,7 +8,6 @@ import {
   getRandomItems,
 } from '../../helpers/index.js';
 
-// Ограничения из ТЗ, п. 3.2.1
 const IMAGES_COUNT = 6;
 const MIN_RATING = 1;
 const MAX_RATING = 5;
@@ -20,15 +19,12 @@ const MAX_ADULTS = 10;
 const MIN_PRICE = 100;
 const MAX_PRICE = 100_000;
 
-// Дата публикации — случайный момент за последние 30 дней
 const MAX_DAYS_AGO = 30;
 const MS_IN_DAY = 24 * 60 * 60 * 1000;
 
-// Смещение координат предложения от центра города (~5 км)
 const LOCATION_OFFSET = 0.05;
 const COORDINATE_DECIMALS = 6;
 
-// Создаёт одну строку TSV. Порядок колонок совпадает с TSVFileReader
 export class TSVOfferGenerator implements OfferGenerator {
   constructor(
     private readonly mockData: MockServerData

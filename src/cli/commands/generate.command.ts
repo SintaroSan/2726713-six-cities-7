@@ -11,7 +11,6 @@ export class GenerateCommand implements Command {
     return '--generate';
   }
 
-  // Запрашиваем заготовки с JSON-сервера
   private async load(url: string): Promise<MockServerData> {
     try {
       const { data } = await axios.get<MockServerData>(url);
@@ -21,7 +20,6 @@ export class GenerateCommand implements Command {
     }
   }
 
-  // Генерируем offerCount строк и пишем их в файл потоком
   private async write(filepath: string, offerCount: number, mockData: MockServerData): Promise<void> {
     const offerGenerator = new TSVOfferGenerator(mockData);
     const fileWriter = new TSVFileWriter(filepath);

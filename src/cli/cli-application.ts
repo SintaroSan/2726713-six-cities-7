@@ -33,7 +33,6 @@ export class CLIApplication {
   }
 
   public async processCommand(processArguments: string[]): Promise<void> {
-    // processArguments[0] — путь к node, [1] — путь к скрипту, дальше — аргументы пользователя
     const parsedCommand = CommandParser.parse(processArguments.slice(2));
     const [commandName] = Object.keys(parsedCommand);
     const command = this.getCommand(commandName);

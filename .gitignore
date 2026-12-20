@@ -9,6 +9,4 @@
 .DS_Store
 coverage
 *.log
-
-# Файлы, загруженные пользователями (UPLOAD_DIRECTORY)
 /upload/

@@ -16,7 +16,6 @@ export class DefaultCommentService implements CommentService {
     @inject(Component.OfferService) private readonly offerService: OfferService,
   ) {}
 
-  // Новый комментарий сразу обновляет у предложения количество комментариев и рейтинг
   public async create(dto: CreateCommentDto): Promise<DocumentType<CommentEntity>> {
     const comment = await this.commentModel.create(dto);
     await this.offerService.registerNewComment(dto.offerId, dto.rating);
@@ -25,7 +24,6 @@ export class DefaultCommentService implements CommentService {
     return comment.populate('authorId');
   }
 
-  // Последние комментарии: сначала новые (ТЗ 5.6.2, 5.6.3)
   public async findByOfferId(offerId: string): Promise<DocumentType<CommentEntity>[]> {
     return this.commentModel
       .find({ offerId })

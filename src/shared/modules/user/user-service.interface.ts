@@ -6,7 +6,6 @@ import { DocumentExists } from '../../libs/rest/index.js';
 
 export interface UserService extends DocumentExists {
   create(dto: CreateUserDto, salt: string): Promise<DocumentType<UserEntity>>;
-  // findById и updateById вызываются для пользователя, который точно есть; иначе — DocumentNotFoundError (404)
   findById(userId: string): Promise<DocumentType<UserEntity>>;
   findByEmail(email: string): Promise<DocumentType<UserEntity> | null>;
   findOrCreate(dto: CreateUserDto, salt: string): Promise<DocumentType<UserEntity>>;

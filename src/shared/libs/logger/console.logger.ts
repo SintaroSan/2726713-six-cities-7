@@ -3,7 +3,6 @@ import { injectable } from 'inversify';
 import { Logger } from './logger.interface.js';
 import { getErrorMessage } from '../../helpers/index.js';
 
-// Логгер для CLI: обычный вывод в консоль, без JSON
 @injectable()
 export class ConsoleLogger implements Logger {
   public info(message: string, ...details: unknown[]): void {

@@ -1,15 +1,8 @@
-# Запросы к ресурсу «Пользователи».
-# Открываются в VS Code (расширение REST Client) или в WebStorm (встроенный HTTP Client):
-# над каждым запросом появляется кнопка «Send Request» / «Run».
-# Перед запуском: docker compose up -d, npm run start:dev.
-
 @host = http://localhost:4000
 
-# id пользователя из ответа на регистрацию — вставьте сюда после первого запроса.
-# Пока нет авторизации по токену, текущий пользователь передаётся в заголовке X-User-Id
 @userId = 000000000000000000000000
 
-### Регистрация нового пользователя (201). Повторный запрос с тем же email — 409
+###
 POST {{host}}/users
 Content-Type: application/json
 
@@ -20,7 +13,7 @@ Content-Type: application/json
   "type": "pro"
 }
 
-### Загрузка аватара: jpg или png до 2 МБ в поле avatar (200, в ответе — адрес файла)
+###
 POST {{host}}/users/{{userId}}/avatar
 X-User-Id: {{userId}}
 Content-Type: multipart/form-data; boundary=AvatarFormBoundary
@@ -32,7 +25,7 @@ Content-Type: image/jpeg
 < ../markup/img/avatar-max.jpg
 --AvatarFormBoundary--
 
-### Загрузка png (200): прежний файл аватара удаляется
+###
 POST {{host}}/users/{{userId}}/avatar
 X-User-Id: {{userId}}
 Content-Type: multipart/form-data; boundary=AvatarFormBoundary
@@ -44,7 +37,7 @@ Content-Type: image/png
 < ../markup/img/no-places.png
 --AvatarFormBoundary--
 
-### Неподходящий формат — svg (400)
+###
 POST {{host}}/users/{{userId}}/avatar
 X-User-Id: {{userId}}
 Content-Type: multipart/form-data; boundary=AvatarFormBoundary
@@ -56,7 +49,7 @@ Content-Type: image/svg+xml
 < ../markup/img/avatar.svg
 --AvatarFormBoundary--
 
-### Без заголовка X-User-Id (401)
+###
 POST {{host}}/users/{{userId}}/avatar
 Content-Type: multipart/form-data; boundary=AvatarFormBoundary
 
@@ -67,6 +60,6 @@ Content-Type: image/jpeg
 < ../markup/img/avatar-max.jpg
 --AvatarFormBoundary--
 
-### Текущий пользователь: в avatarPath — адрес загруженного аватара
+###
 GET {{host}}/auth/me
 X-User-Id: {{userId}}

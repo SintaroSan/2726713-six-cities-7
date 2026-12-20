@@ -17,7 +17,6 @@ function isCity(value: string): value is City {
   return (Object.values(City) as string[]).includes(value);
 }
 
-// Ресурсы, привязанные к городу: премиальные предложения (ТЗ 5.12)
 @injectable()
 export class CityController extends Controller {
   constructor(

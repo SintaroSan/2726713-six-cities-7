@@ -20,7 +20,6 @@ type OfferParams = {
   offerId: string;
 };
 
-// Избранное текущего пользователя. Подключается по адресу /users/me/favorites (ТЗ 5.13, 5.14)
 @injectable()
 export class FavoriteController extends Controller {
   constructor(
@@ -56,7 +55,6 @@ export class FavoriteController extends Controller {
     this.ok(res, mapToResponse(OfferPreviewRdo, markFavorites(offers, favoriteIds)));
   }
 
-  // PUT: повторное добавление ничего не меняет
   public async create(req: Request<OfferParams>, res: Response): Promise<void> {
     await this.userService.addToFavorites(requireCurrentUserId(req), req.params.offerId);
     this.noContent(res);

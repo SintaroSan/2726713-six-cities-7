@@ -3,8 +3,6 @@ import { Middleware } from './middleware.interface.js';
 import { NotFoundError } from '../errors/http-error.js';
 import { DocumentExists } from '../types/document-exists.interface.js';
 
-// 404 до вызова обработчика, если документа с id из параметра пути нет.
-// Ставится после ValidateObjectIdMiddleware, поэтому id здесь уже корректный
 export class DocumentExistsMiddleware implements Middleware {
   constructor(
     private readonly service: DocumentExists,

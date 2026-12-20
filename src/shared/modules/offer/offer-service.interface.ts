@@ -6,8 +6,6 @@ import { City } from '../../types/index.js';
 
 export interface OfferService {
   create(dto: CreateOfferDto): Promise<DocumentType<OfferEntity>>;
-  // findById и updateById вызываются после проверки существования (DocumentExistsMiddleware).
-  // Если документ всё же пропал, они выбрасывают DocumentNotFoundError (ответ 404)
   findById(offerId: string): Promise<DocumentType<OfferEntity>>;
   find(limit?: number): Promise<DocumentType<OfferEntity>[]>;
   updateById(offerId: string, dto: UpdateOfferDto): Promise<DocumentType<OfferEntity>>;

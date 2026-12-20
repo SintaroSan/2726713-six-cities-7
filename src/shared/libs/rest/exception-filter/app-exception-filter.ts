@@ -10,7 +10,6 @@ import { Logger } from '../../logger/index.js';
 import { Component } from '../../../types/index.js';
 import { deleteFile } from '../../../helpers/index.js';
 
-// Текст для клиента при ошибке сервера: детали остаются только в логе
 const SERVER_ERROR_MESSAGE = 'Internal server error';
 const DOCUMENT_NOT_FOUND_MESSAGE = 'Requested document not found';
 
@@ -20,7 +19,6 @@ type ErrorResponse = {
   details?: ValidationErrorDetail[];
 };
 
-// Ошибки, которые Express сам помечает как ошибки клиента (например, битый JSON в теле запроса)
 type ClientError = Error & { status: number };
 
 function isClientError(error: Error): error is ClientError {
@@ -38,7 +36,6 @@ export class AppExceptionFilter implements ExceptionFilter {
     res.status(statusCode).json(body);
   }
 
-  // Ошибки HTTP: клиент получает код и текст. 4xx — предупреждение без стека, 5xx — ошибка со стеком
   private handleHttpError(error: HttpError, req: Request, res: Response): void {
     const requestLine = `${req.method} ${req.originalUrl} → ${error.statusCode}`;
 
@@ -57,27 +54,22 @@ export class AppExceptionFilter implements ExceptionFilter {
     this.sendError(res, error.status, { error: error.message, type: ErrorType.Validation });
   }
 
-  // Некорректный идентификатор в адресе (например, /offers/abc): mongoose не может привести его к ObjectId
   private handleCastError(error: mongoose.Error.CastError, req: Request, res: Response): void {
     const message = `Invalid value «${String(error.value)}» for ${error.path}`;
     this.logger.warn(`${req.method} ${req.originalUrl} → 400: ${message}`);
     this.sendError(res, StatusCodes.BAD_REQUEST, { error: message, type: ErrorType.Validation });
   }
 
-  // Документ удалили между проверкой существования и чтением (orFail в сервисе)
   private handleDocumentNotFound(error: mongoose.Error.DocumentNotFoundError, req: Request, res: Response): void {
     this.logger.warn(`${req.method} ${req.originalUrl} → 404: ${error.message}`);
     this.sendError(res, StatusCodes.NOT_FOUND, { error: DOCUMENT_NOT_FOUND_MESSAGE, type: ErrorType.NotFound });
   }
 
-  // Ошибки сервера: полный стек в лог, клиенту — общий текст без внутренних подробностей
   private handleServerError(error: Error, req: Request, res: Response): void {
     this.logger.error(`${req.method} ${req.originalUrl} → 500: ${error.message}`, error);
     this.sendError(res, StatusCodes.INTERNAL_SERVER_ERROR, { error: SERVER_ERROR_MESSAGE, type: ErrorType.Common });
   }
 
-  // Файл уже сохранён UploadFileMiddleware, но запрос не выполнен (например, 403 или 404 после загрузки) —
-  // файл больше не нужен. Удаление идёт в фоне и не задерживает ответ
   private removeUploadedFile(req: Request): void {
     const filePath = req.file?.path;
 
@@ -93,7 +85,6 @@ export class AppExceptionFilter implements ExceptionFilter {
   public catch(error: Error, req: Request, res: Response, next: NextFunction): void {
     this.removeUploadedFile(req);
 
-    // Ответ уже начал отправляться — дописать его нельзя, передаём ошибку стандартному обработчику Express
     if (res.headersSent) {
       return next(error);
     }

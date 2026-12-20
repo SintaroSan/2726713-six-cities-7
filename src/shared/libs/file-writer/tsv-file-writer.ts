@@ -13,8 +13,6 @@ export class TSVFileWriter implements FileWriter {
       autoClose: true,
     });
 
-    // Ошибка открытия файла (например, нет такой папки) приходит асинхронно.
-    // Запоминаем её, чтобы выбросить из write/end, а не уронить процесс.
     this.stream.on('error', (error) => {
       this.streamError = error;
     });
@@ -29,9 +27,6 @@ export class TSVFileWriter implements FileWriter {
   public async write(row: string): Promise<void> {
     this.throwIfFailed();
 
-    // write() возвращает false, когда внутренний буфер заполнен.
-    // Тогда ждём событие 'drain' — буфер сброшен на диск, можно писать дальше.
-    // Так память не растёт, сколько бы строк мы ни генерировали.
     const canWriteMore = this.stream.write(`${row}\n`);
 
     if (!canWriteMore) {
@@ -39,7 +34,6 @@ export class TSVFileWriter implements FileWriter {
     }
   }
 
-  // Дописывает остаток буфера и закрывает файл
   public async end(): Promise<void> {
     this.throwIfFailed();
     this.stream.end();

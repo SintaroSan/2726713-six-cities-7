@@ -11,12 +11,9 @@ import { FILE_SIGNATURES, SignedMimeType } from '../const.js';
 const BYTES_IN_MEGABYTE = 1024 * 1024;
 
 export type UploadFileOptions = {
-  // Куда сохранять файл
   directory: string;
-  // Имя поля формы multipart/form-data, в котором приходит файл
   fieldName: string;
   allowedTypes: readonly SignedMimeType[];
-  // Максимальный размер файла, байт
   maxFileSize: number;
 };
 
@@ -28,9 +25,6 @@ function hasSignature(content: Buffer, signature: readonly number[]): boolean {
   return signature.every((byte, index) => content[index] === byte);
 }
 
-// Принимает один файл из multipart/form-data, проверяет его и сохраняет под уникальным именем.
-// Файл сначала читается в память (не больше maxFileSize), поэтому неподходящий файл на диск не попадает.
-// После сохранения в req.file заполняются filename и path — как у дискового хранилища multer
 export class UploadFileMiddleware implements Middleware {
   private readonly receiveFile: RequestHandler;
 
@@ -56,8 +50,6 @@ export class UploadFileMiddleware implements Middleware {
     }
   }
 
-  // multer работает через колбэк next — превращаем его в промис.
-  // Ошибки разбора (слишком большой файл, лишнее поле, оборванная форма) — ошибки клиента
   private receive(req: Request, res: Response): Promise<void> {
     return new Promise((resolve, reject) => {
       this.receiveFile(req, res, (error?: unknown) => {
@@ -106,7 +98,6 @@ export class UploadFileMiddleware implements Middleware {
   }
 }
 
-// Файл, сохранённый UploadFileMiddleware. Без неё в маршруте — ошибка клиента
 export function requireUploadedFile(req: Request): Express.Multer.File {
   if (!req.file?.path) {
     throw new BadRequestError('File is required');

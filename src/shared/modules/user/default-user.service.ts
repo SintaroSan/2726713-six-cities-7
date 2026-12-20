@@ -37,7 +37,6 @@ export class DefaultUserService implements UserService {
     return this.userModel.findOne({ email }).exec();
   }
 
-  // Для импорта: один и тот же автор встречается во многих строках, создаём его один раз
   public async findOrCreate(dto: CreateUserDto, salt: string): Promise<DocumentType<UserEntity>> {
     const existedUser = await this.findByEmail(dto.email);
 
@@ -52,7 +51,6 @@ export class DefaultUserService implements UserService {
     return this.userModel.findByIdAndUpdate(userId, dto, { new: true }).orFail().exec();
   }
 
-  // $addToSet не добавит предложение второй раз, поэтому повторный вызов безопасен
   public async addToFavorites(userId: string, offerId: string): Promise<DocumentType<UserEntity> | null> {
     return this.userModel
       .findByIdAndUpdate(userId, { $addToSet: { favorites: offerId } }, { new: true })
@@ -65,8 +63,6 @@ export class DefaultUserService implements UserService {
       .exec();
   }
 
-  // Набор id избранных предложений: по нему проставляется isFavorite в ответах.
-  // Для анонима или неизвестного пользователя — пустой набор
   public async findFavoriteIds(userId: string): Promise<Set<string>> {
     const user = await this.userModel.findById(userId).select('favorites').exec();
     const favoriteIds = new Set<string>();
@@ -76,7 +72,6 @@ export class DefaultUserService implements UserService {
     return favoriteIds;
   }
 
-  // Пользователь, если email и пароль верны; иначе null
   public async verifyPassword(email: string, password: string, salt: string): Promise<DocumentType<UserEntity> | null> {
     const user = await this.findByEmail(email);
 
