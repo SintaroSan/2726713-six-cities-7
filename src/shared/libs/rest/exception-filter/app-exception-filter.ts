@@ -3,7 +3,8 @@ import { StatusCodes } from 'http-status-codes';
 import { inject, injectable } from 'inversify';
 import mongoose from 'mongoose';
 import { ExceptionFilter } from './exception-filter.interface.js';
-import { HttpError } from '../errors/http-error.js';
+import { HttpError, ValidationError } from '../errors/http-error.js';
+import { ValidationErrorDetail } from '../types/validation-error-detail.type.js';
 import { ErrorType } from '../types/error-type.enum.js';
 import { Logger } from '../../logger/index.js';
 import { Component } from '../../../types/index.js';
@@ -14,6 +15,7 @@ const SERVER_ERROR_MESSAGE = 'Internal server error';
 type ErrorResponse = {
   error: string;
   type: ErrorType;
+  details?: ValidationErrorDetail[];
 };
 
 // Ошибки, которые Express сам помечает как ошибки клиента (например, битый JSON в теле запроса)
@@ -44,7 +46,8 @@ export class AppExceptionFilter implements ExceptionFilter {
       this.logger.warn(`${requestLine}: ${error.message}`);
     }
 
-    this.sendError(res, error.statusCode, { error: error.message, type: error.type });
+    const details = error instanceof ValidationError ? error.details : undefined;
+    this.sendError(res, error.statusCode, { error: error.message, type: error.type, details });
   }
 
   private handleClientError(error: ClientError, req: Request, res: Response): void {

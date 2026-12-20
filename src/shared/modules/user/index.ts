@@ -7,4 +7,6 @@ export type { UserService } from './user-service.interface.js';
 export { DefaultUserService } from './default-user.service.js';
 export { UserController } from './user.controller.js';
 export { AuthController } from './auth.controller.js';
+export { FavoriteController } from './favorite.controller.js';
+export { CurrentUserMiddleware } from './current-user.middleware.js';
 export { createUserContainer } from './user.container.js';

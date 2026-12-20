@@ -5,6 +5,7 @@ import { DefaultUserService } from './default-user.service.js';
 import { UserEntity, UserModel } from './user.entity.js';
 import { UserController } from './user.controller.js';
 import { AuthController } from './auth.controller.js';
+import { FavoriteController } from './favorite.controller.js';
 import { HttpController } from '../../libs/rest/index.js';
 import { Component } from '../../types/index.js';
 
@@ -15,5 +16,6 @@ export function createUserContainer(): ContainerModule {
     bind<types.ModelType<UserEntity>>(Component.UserModel).toConstantValue(UserModel);
     bind<HttpController>(Component.UserController).to(UserController).inSingletonScope();
     bind<HttpController>(Component.AuthController).to(AuthController).inSingletonScope();
+    bind<HttpController>(Component.FavoriteController).to(FavoriteController).inSingletonScope();
   });
 }

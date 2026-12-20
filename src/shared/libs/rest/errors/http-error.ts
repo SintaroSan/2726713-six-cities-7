@@ -1,5 +1,6 @@
 import { StatusCodes } from 'http-status-codes';
 import { ErrorType } from '../types/error-type.enum.js';
+import { ValidationErrorDetail } from '../types/validation-error-detail.type.js';
 
 // Ошибка, о которой нужно сообщить клиенту: код состояния, тип и текст попадают в ответ
 export class HttpError extends Error {
@@ -16,6 +17,15 @@ export class HttpError extends Error {
 export class BadRequestError extends HttpError {
   constructor(message: string) {
     super(StatusCodes.BAD_REQUEST, ErrorType.Validation, message);
+  }
+}
+
+// Ошибка проверки данных клиента: список нарушенных правил по полям
+export class ValidationError extends BadRequestError {
+  constructor(
+    public readonly details: ValidationErrorDetail[]
+  ) {
+    super('Validation failed');
   }
 }
 
