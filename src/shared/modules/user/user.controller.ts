@@ -1,19 +1,39 @@
+import { join, resolve } from 'node:path';
 import { Request, Response } from 'express';
 import { inject, injectable } from 'inversify';
 import { UserService } from './user-service.interface.js';
 import { CreateUserDto } from './dto/create-user.dto.js';
 import { UserRdo } from './rdo/user.rdo.js';
-import { ConflictError, Controller, HttpMethod, NotImplementedError } from '../../libs/rest/index.js';
+import { UserAvatarRdo } from './rdo/user-avatar.rdo.js';
+import { AVATAR_FIELD_NAME, AVATAR_MAX_FILE_SIZE, AVATAR_MIME_TYPES } from './user.constant.js';
+import { isUploadedAvatar } from './avatar-path.js';
+import {
+  ConflictError,
+  Controller,
+  DocumentExistsMiddleware,
+  ForbiddenError,
+  getCurrentUserId,
+  HttpMethod,
+  requireCurrentUserId,
+  RequireCurrentUserMiddleware,
+  requireUploadedFile,
+  UploadFileMiddleware,
+  ValidateDtoMiddleware,
+  ValidateObjectIdMiddleware,
+} from '../../libs/rest/index.js';
 import { Config, RestSchema } from '../../libs/config/index.js';
 import { Logger } from '../../libs/logger/index.js';
 import { Component } from '../../types/index.js';
-import { mapToResponse } from '../../helpers/index.js';
+import { deleteFile, getErrorMessage, mapToResponse } from '../../helpers/index.js';
 
-// Пока нет авторизации (модуль 8), маршрутам, которым нужен текущий пользователь, нечего вернуть
-const AUTHORIZATION_REQUIRED_MESSAGE = 'This resource will be available after authorization is implemented';
+type UserParams = {
+  userId: string;
+};
 
 @injectable()
 export class UserController extends Controller {
+  private readonly uploadDirectory: string;
+
   constructor(
     @inject(Component.Logger) logger: Logger,
     @inject(Component.UserService) private readonly userService: UserService,
@@ -21,14 +41,55 @@ export class UserController extends Controller {
   ) {
     super(logger);
 
-    this.addRoute({ path: '/', method: HttpMethod.Post, handler: this.register });
-    this.addRoute({ path: '/:userId/avatar', method: HttpMethod.Post, handler: this.uploadAvatar });
-    this.addRoute({ path: '/me/favorites', method: HttpMethod.Get, handler: this.getFavorites });
-    this.addRoute({ path: '/me/favorites/:offerId', method: HttpMethod.Put, handler: this.addFavorite });
-    this.addRoute({ path: '/me/favorites/:offerId', method: HttpMethod.Delete, handler: this.removeFavorite });
+    this.uploadDirectory = resolve(this.config.get('UPLOAD_DIRECTORY'));
+
+    this.addRoute({
+      path: '/',
+      method: HttpMethod.Post,
+      handler: this.create,
+      middlewares: [new ValidateDtoMiddleware(CreateUserDto)],
+    });
+    // Обращение к базе (существование пользователя) — последним; если оно или обработчик
+    // завершатся ошибкой, уже сохранённый файл удалит фильтр исключений
+    this.addRoute({
+      path: '/:userId/avatar',
+      method: HttpMethod.Post,
+      handler: this.uploadAvatar,
+      middlewares: [
+        new RequireCurrentUserMiddleware(),
+        new ValidateObjectIdMiddleware('userId'),
+        new UploadFileMiddleware({
+          directory: this.uploadDirectory,
+          fieldName: AVATAR_FIELD_NAME,
+          allowedTypes: AVATAR_MIME_TYPES,
+          maxFileSize: AVATAR_MAX_FILE_SIZE,
+        }),
+        new DocumentExistsMiddleware(this.userService, 'User', 'userId'),
+      ],
+    });
   }
 
-  public async register(req: Request<unknown, unknown, CreateUserDto>, res: Response): Promise<void> {
+  // Прежний файл аватара больше не нужен. Если удалить не вышло — новый аватар всё равно сохранён
+  private async removePreviousAvatar(avatarPath?: string): Promise<void> {
+    if (!isUploadedAvatar(avatarPath)) {
+      return;
+    }
+
+    const filePath = join(this.uploadDirectory, avatarPath);
+
+    try {
+      await deleteFile(filePath);
+    } catch (error) {
+      this.logger.warn(`Cannot remove previous avatar ${filePath}: ${getErrorMessage(error)}`);
+    }
+  }
+
+  // Регистрация: только для анонимных клиентов (ТЗ 5.8.3), email уникален (ТЗ 5.8.4)
+  public async create(req: Request<unknown, unknown, CreateUserDto>, res: Response): Promise<void> {
+    if (getCurrentUserId(req)) {
+      throw new ForbiddenError('Only anonymous clients can register');
+    }
+
     const existingUser = await this.userService.findByEmail(req.body.email);
 
     if (existingUser) {
@@ -39,19 +100,19 @@ export class UserController extends Controller {
     this.created(res, mapToResponse(UserRdo, user));
   }
 
-  public async uploadAvatar(): Promise<void> {
-    throw new NotImplementedError(AUTHORIZATION_REQUIRED_MESSAGE);
-  }
+  // Загрузить можно только свой аватар; в базе хранится имя файла
+  public async uploadAvatar(req: Request<UserParams>, res: Response): Promise<void> {
+    const { userId } = req.params;
 
-  public async getFavorites(): Promise<void> {
-    throw new NotImplementedError(AUTHORIZATION_REQUIRED_MESSAGE);
-  }
+    if (userId !== requireCurrentUserId(req)) {
+      throw new ForbiddenError('You can change only your own avatar');
+    }
 
-  public async addFavorite(): Promise<void> {
-    throw new NotImplementedError(AUTHORIZATION_REQUIRED_MESSAGE);
-  }
+    const { filename } = requireUploadedFile(req);
+    const { avatarPath: previousAvatarPath } = await this.userService.findById(userId);
+    const user = await this.userService.updateById(userId, { avatarPath: filename });
+    await this.removePreviousAvatar(previousAvatarPath);
 
-  public async removeFavorite(): Promise<void> {
-    throw new NotImplementedError(AUTHORIZATION_REQUIRED_MESSAGE);
+    this.ok(res, mapToResponse(UserAvatarRdo, user));
   }
 }

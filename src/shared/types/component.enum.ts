@@ -16,4 +16,6 @@ export const Component = {
   CityController: Symbol.for('CityController'),
   UserController: Symbol.for('UserController'),
   AuthController: Symbol.for('AuthController'),
+  CommentController: Symbol.for('CommentController'),
+  FavoriteController: Symbol.for('FavoriteController'),
 } as const;

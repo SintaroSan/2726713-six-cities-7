@@ -355,7 +355,9 @@ paths:
       tags:
         - Users
       summary: Загрузить аватар пользователя
-      description: Изображение в формате jpg или png. Загрузить можно только свой аватар.
+      description: >-
+        Изображение в формате jpg или png, не больше 2 МБ, в поле avatar формы multipart/form-data.
+        Загрузить можно только свой аватар. Прежний загруженный файл удаляется.
       security:
         - bearerAuth: []
       parameters:
@@ -385,7 +387,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/UserAvatar'
         '400':
-          description: Файл не передан или не является изображением jpg/png.
+          description: Файл не передан, больше 2 МБ или не является изображением jpg/png.
           content:
             application/json:
               schema:
@@ -655,7 +657,9 @@ components:
           format: email
         avatarPath:
           type: string
-          description: Если аватар не загружен — путь к изображению по умолчанию.
+          description: >-
+            Адрес изображения: /upload/<имя файла> для загруженного аватара,
+            /static/default-avatar.svg, если аватар не загружен.
         type:
           $ref: '#/components/schemas/UserType'
 
@@ -688,6 +692,7 @@ components:
       properties:
         avatarPath:
           type: string
+          description: Адрес загруженного изображения, например /upload/V1StGXR8_Z5jdHi6B-myT.jpg.
 
     Login:
       type: object

@@ -25,8 +25,12 @@ export class DefaultUserService implements UserService {
     return result;
   }
 
-  public async findById(userId: string): Promise<DocumentType<UserEntity> | null> {
-    return this.userModel.findById(userId).exec();
+  public async findById(userId: string): Promise<DocumentType<UserEntity>> {
+    return this.userModel.findById(userId).orFail().exec();
+  }
+
+  public async exists(userId: string): Promise<boolean> {
+    return (await this.userModel.exists({ _id: userId })) !== null;
   }
 
   public async findByEmail(email: string): Promise<DocumentType<UserEntity> | null> {
@@ -44,8 +48,8 @@ export class DefaultUserService implements UserService {
     return this.create(dto, salt);
   }
 
-  public async updateById(userId: string, dto: UpdateUserDto): Promise<DocumentType<UserEntity> | null> {
-    return this.userModel.findByIdAndUpdate(userId, dto, { new: true }).exec();
+  public async updateById(userId: string, dto: UpdateUserDto): Promise<DocumentType<UserEntity>> {
+    return this.userModel.findByIdAndUpdate(userId, dto, { new: true }).orFail().exec();
   }
 
   // $addToSet не добавит предложение второй раз, поэтому повторный вызов безопасен

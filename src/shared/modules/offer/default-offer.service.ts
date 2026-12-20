@@ -28,8 +28,8 @@ export class DefaultOfferService implements OfferService {
     return result;
   }
 
-  public async findById(offerId: string): Promise<DocumentType<OfferEntity> | null> {
-    return this.offerModel.findById(offerId).populate('authorId').exec();
+  public async findById(offerId: string): Promise<DocumentType<OfferEntity>> {
+    return this.offerModel.findById(offerId).populate('authorId').orFail().exec();
   }
 
   // Список: сначала новые (ТЗ 5.4.1–5.4.3)
@@ -41,10 +41,11 @@ export class DefaultOfferService implements OfferService {
       .exec();
   }
 
-  public async updateById(offerId: string, dto: UpdateOfferDto): Promise<DocumentType<OfferEntity> | null> {
+  public async updateById(offerId: string, dto: UpdateOfferDto): Promise<DocumentType<OfferEntity>> {
     return this.offerModel
       .findByIdAndUpdate(offerId, dto, { new: true })
       .populate('authorId')
+      .orFail()
       .exec();
   }
 
