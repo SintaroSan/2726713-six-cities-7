@@ -8,7 +8,6 @@ import { getErrorMessage } from '../../helpers/index.js';
 
 const RETRY_COUNT = 5;
 const RETRY_TIMEOUT_MS = 1000;
-// Сколько ждать ответа сервера на одну попытку (по умолчанию mongoose ждёт 30 секунд)
 const SERVER_SELECTION_TIMEOUT_MS = 5000;
 
 @injectable()

@@ -15,8 +15,6 @@ export class DefaultOfferService implements OfferService {
   constructor(
     @inject(Component.Logger) private readonly logger: Logger,
     @inject(Component.OfferModel) private readonly offerModel: types.ModelType<OfferEntity>,
-    // Модели комментариев и пользователей нужны, чтобы при удалении предложения
-    // убрать связанные с ним данные (ТЗ 5.3.3)
     @inject(Component.CommentModel) private readonly commentModel: types.ModelType<CommentEntity>,
     @inject(Component.UserModel) private readonly userModel: types.ModelType<UserEntity>,
   ) {}
@@ -28,11 +26,10 @@ export class DefaultOfferService implements OfferService {
     return result;
   }
 
-  public async findById(offerId: string): Promise<DocumentType<OfferEntity> | null> {
-    return this.offerModel.findById(offerId).populate('authorId').exec();
+  public async findById(offerId: string): Promise<DocumentType<OfferEntity>> {
+    return this.offerModel.findById(offerId).populate('authorId').orFail().exec();
   }
 
-  // Список: сначала новые (ТЗ 5.4.1–5.4.3)
   public async find(limit = DEFAULT_OFFERS_LIMIT): Promise<DocumentType<OfferEntity>[]> {
     return this.offerModel
       .find()
@@ -41,14 +38,14 @@ export class DefaultOfferService implements OfferService {
       .exec();
   }
 
-  public async updateById(offerId: string, dto: UpdateOfferDto): Promise<DocumentType<OfferEntity> | null> {
+  public async updateById(offerId: string, dto: UpdateOfferDto): Promise<DocumentType<OfferEntity>> {
     return this.offerModel
       .findByIdAndUpdate(offerId, dto, { new: true })
       .populate('authorId')
+      .orFail()
       .exec();
   }
 
-  // Вместе с предложением удаляются его комментарии и ссылки на него в избранном
   public async deleteById(offerId: string): Promise<DocumentType<OfferEntity> | null> {
     const deletedOffer = await this.offerModel.findByIdAndDelete(offerId).exec();
 
@@ -91,10 +88,6 @@ export class DefaultOfferService implements OfferService {
     return (await this.offerModel.exists({ _id: offerId })) !== null;
   }
 
-  // Пошаговый пересчёт: commentsCount + 1, рейтинг = (рейтинг × n + новая оценка) / (n + 1).
-  // Оба поля меняются одним запросом-конвейером на стороне MongoDB: в выражениях $rating
-  // и $commentsCount — значения до изменения, поэтому параллельные комментарии не потеряются.
-  // Рейтинг хранится без округления; до одного знака он округляется при выдаче клиенту
   public async registerNewComment(offerId: string, rating: number): Promise<DocumentType<OfferEntity> | null> {
     return this.offerModel
       .findByIdAndUpdate(offerId, [

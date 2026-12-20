@@ -1,4 +1,3 @@
-// Удобства (ТЗ, п. 3.2.1)
 export enum Good {
   Breakfast = 'Breakfast',
   AirConditioning = 'Air conditioning',

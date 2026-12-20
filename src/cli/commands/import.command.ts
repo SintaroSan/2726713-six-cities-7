@@ -9,7 +9,6 @@ import { CommentModel } from '../../shared/modules/comment/index.js';
 import { Offer } from '../../shared/types/index.js';
 import { getErrorMessage, getMongoURI } from '../../shared/helpers/index.js';
 
-// В TSV нет паролей. Импортированные пользователи получают этот пароль (в базе — только его хеш)
 const DEFAULT_USER_PASSWORD = '123456';
 
 const USAGE = '--import <path> <login> <password> <host> <port> <dbname> <salt>';
@@ -22,11 +21,9 @@ export class ImportCommand implements Command {
   private salt = '';
 
   constructor() {
-    // Методы передаются как обработчики событий, поэтому привязываем this
     this.onImportedOffer = this.onImportedOffer.bind(this);
     this.onCompleteImport = this.onCompleteImport.bind(this);
 
-    // В CLI нет DI-контейнера: зависимости создаём вручную, классы те же, что в REST
     this.logger = new ConsoleLogger();
     this.databaseClient = new MongoDatabaseClient(this.logger);
     this.userService = new DefaultUserService(this.logger, UserModel);

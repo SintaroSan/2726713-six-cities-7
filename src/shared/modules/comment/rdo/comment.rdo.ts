@@ -1,7 +1,6 @@
 import { Expose, Type } from 'class-transformer';
 import { UserRdo } from '../../user/rdo/user.rdo.js';
 
-// Комментарий в ответе (ТЗ 3.3, 5.6.4)
 export class CommentRdo {
   @Expose()
   public id!: string;
@@ -9,7 +8,6 @@ export class CommentRdo {
   @Expose()
   public text!: string;
 
-  // Дата публикации — служебное поле createdAt
   @Expose({ name: 'createdAt' })
   public postDate!: Date;
 

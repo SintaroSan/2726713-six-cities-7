@@ -19,8 +19,6 @@ import { LocationDto } from './location.dto.js';
 import { OFFER_IMAGES_COUNT } from '../offer.constant.js';
 import { City, Good, OfferType } from '../../../types/index.js';
 
-// Передаются только изменяемые поля — правила те же, что при создании, но все поля необязательны.
-// Автор, дата, рейтинг и счётчик комментариев не меняются
 export class UpdateOfferDto {
   @IsOptional()
   @IsString()

@@ -1,0 +1,65 @@
+@host = http://localhost:4000
+
+@userId = 000000000000000000000000
+
+###
+POST {{host}}/users
+Content-Type: application/json
+
+{
+  "name": "Марина",
+  "email": "marina@example.com",
+  "password": "marina12",
+  "type": "pro"
+}
+
+###
+POST {{host}}/users/{{userId}}/avatar
+X-User-Id: {{userId}}
+Content-Type: multipart/form-data; boundary=AvatarFormBoundary
+
+--AvatarFormBoundary
+Content-Disposition: form-data; name="avatar"; filename="avatar-max.jpg"
+Content-Type: image/jpeg
+
+< ../markup/img/avatar-max.jpg
+--AvatarFormBoundary--
+
+###
+POST {{host}}/users/{{userId}}/avatar
+X-User-Id: {{userId}}
+Content-Type: multipart/form-data; boundary=AvatarFormBoundary
+
+--AvatarFormBoundary
+Content-Disposition: form-data; name="avatar"; filename="no-places.png"
+Content-Type: image/png
+
+< ../markup/img/no-places.png
+--AvatarFormBoundary--
+
+###
+POST {{host}}/users/{{userId}}/avatar
+X-User-Id: {{userId}}
+Content-Type: multipart/form-data; boundary=AvatarFormBoundary
+
+--AvatarFormBoundary
+Content-Disposition: form-data; name="avatar"; filename="avatar.svg"
+Content-Type: image/svg+xml
+
+< ../markup/img/avatar.svg
+--AvatarFormBoundary--
+
+###
+POST {{host}}/users/{{userId}}/avatar
+Content-Type: multipart/form-data; boundary=AvatarFormBoundary
+
+--AvatarFormBoundary
+Content-Disposition: form-data; name="avatar"; filename="avatar-max.jpg"
+Content-Type: image/jpeg
+
+< ../markup/img/avatar-max.jpg
+--AvatarFormBoundary--
+
+###
+GET {{host}}/auth/me
+X-User-Id: {{userId}}

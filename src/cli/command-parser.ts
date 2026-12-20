@@ -1,4 +1,3 @@
-// Результат разбора: { '--import': ['./mocks/offers.tsv'] }
 type ParsedCommand = Record<string, string[]>;
 
 export class CommandParser {

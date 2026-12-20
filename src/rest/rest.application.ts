@@ -1,4 +1,6 @@
 import { once } from 'node:events';
+import { mkdir } from 'node:fs/promises';
+import { resolve } from 'node:path';
 import express, { Express, NextFunction, Request, Response } from 'express';
 import { inject, injectable } from 'inversify';
 import { Logger } from '../shared/libs/logger/index.js';
@@ -8,6 +10,7 @@ import { ExceptionFilter, HttpController, NotFoundError, toRequestHandler } from
 import { CurrentUserMiddleware, UserService } from '../shared/modules/user/index.js';
 import { Component } from '../shared/types/index.js';
 import { getMongoURI } from '../shared/helpers/index.js';
+import { STATIC_DIRECTORY, STATIC_ROUTE, UPLOAD_ROUTE } from '../shared/const/index.js';
 
 @injectable()
 export class RestApplication {
@@ -39,14 +42,20 @@ export class RestApplication {
     return this.databaseClient.connect(mongoUri);
   }
 
-  // Middleware уровня приложения: разбор тела запроса в формате JSON
-  // и (временно, до JWT) определение текущего пользователя по заголовку X-User-Id
+  private async initStaticFiles(): Promise<void> {
+    const uploadDirectory = resolve(this.config.get('UPLOAD_DIRECTORY'));
+    await mkdir(uploadDirectory, { recursive: true });
+
+    this.server.use(UPLOAD_ROUTE, express.static(uploadDirectory));
+    this.server.use(STATIC_ROUTE, express.static(resolve(STATIC_DIRECTORY)));
+    this.logger.info(`Uploaded files: ${uploadDirectory} → ${UPLOAD_ROUTE}`);
+  }
+
   private initMiddleware(): void {
     this.server.use(express.json());
     this.server.use(toRequestHandler(new CurrentUserMiddleware(this.userService)));
   }
 
-  // Адреса ресурсов — как в specification/specification.yml
   private initControllers(): void {
     this.server.use('/offers/:offerId/comments', this.commentController.router);
     this.server.use('/offers', this.offerController.router);
@@ -55,14 +64,11 @@ export class RestApplication {
     this.server.use('/users', this.userController.router);
     this.server.use('/auth', this.authController.router);
 
-    // Запрос, который не подошёл ни к одному маршруту, — 404 в общем формате ошибок.
-    // Исключение из middleware Express сам передаёт в обработчик ошибок
     this.server.use((req: Request) => {
       throw new NotFoundError(`Route ${req.method} ${req.originalUrl} not found`);
     });
   }
 
-  // Express узнаёт обработчик ошибок по четырём параметрам
   private initExceptionFilters(): void {
     this.server.use((error: Error, req: Request, res: Response, next: NextFunction) => {
       this.exceptionFilter.catch(error, req, res, next);
@@ -71,7 +77,6 @@ export class RestApplication {
 
   private async initServer(): Promise<void> {
     const httpServer = this.server.listen(this.config.get('PORT'));
-    // Ошибка запуска (например, порт занят) придёт событием error — once превратит её в исключение
     await once(httpServer, 'listening');
   }
 
@@ -82,6 +87,9 @@ export class RestApplication {
     this.logger.info('Init database…');
     await this.initDatabase();
     this.logger.info('Init database completed');
+
+    await this.initStaticFiles();
+    this.logger.info('Static files registered');
 
     this.initMiddleware();
     this.logger.info('App-level middleware registered');

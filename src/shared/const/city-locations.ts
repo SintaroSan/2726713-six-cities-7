@@ -1,6 +1,5 @@
 import { City, Location } from '../types/index.js';
 
-// Координаты городов (ТЗ, п. 3.2.2)
 export const CITY_LOCATIONS: Record<City, Location> = {
   [City.Paris]: { latitude: 48.85661, longitude: 2.351499 },
   [City.Cologne]: { latitude: 50.938361, longitude: 6.959974 },

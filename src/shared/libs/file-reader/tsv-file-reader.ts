@@ -3,18 +3,10 @@ import { EventEmitter } from 'node:events';
 import { FileReader } from './file-reader.interface.js';
 import { City, Good, Offer, OfferType, User, UserType } from '../../types/index.js';
 
-// Сколько колонок в одной строке TSV (порядок — в parseLineToOffer)
 const COLUMNS_COUNT = 20;
 
-// Размер куска, который поток читает с диска за раз: 16 КБ
 const CHUNK_SIZE = 16 * 1024;
 
-// Читает TSV по кускам и сообщает о каждой строке событиями:
-//   'line' — разобрана очередная строка. Аргументы: объект Offer, resolve, reject.
-//            Обработчик вызывает resolve(), когда закончил (например, сохранил в базу),
-//            или reject(error) при ошибке. Пока обработчик не закончил, чтение стоит на паузе.
-//   'end'  — файл прочитан (передаётся количество строк)
-// В памяти одновременно лежит только текущий кусок, поэтому размер файла не важен.
 export class TSVFileReader extends EventEmitter implements FileReader {
   constructor(
     private readonly filename: string
@@ -68,7 +60,7 @@ export class TSVFileReader extends EventEmitter implements FileReader {
       price: Number.parseInt(price, 10),
       goods: this.parseList(goods) as Good[],
       author: this.parseUser(authorName, authorEmail, authorAvatar, authorType),
-      commentsCount: 0, // в TSV комментариев нет, позже это поле будет считаться по базе
+      commentsCount: 0,
       location: {
         latitude: Number.parseFloat(latitude),
         longitude: Number.parseFloat(longitude),
@@ -91,19 +83,18 @@ export class TSVFileReader extends EventEmitter implements FileReader {
     return {
       name,
       email,
-      avatarPath: avatarPath || undefined, // аватар необязательный
+      avatarPath: avatarPath || undefined,
       type: type as UserType,
     };
   }
 
   public async read(): Promise<void> {
-    // encoding: 'utf-8' — поток сам склеит русскую букву, если её байты попали в разные куски
     const readStream = createReadStream(this.filename, {
       highWaterMark: CHUNK_SIZE,
       encoding: 'utf-8',
     });
 
-    let remainingData = ''; // хвост куска: начало строки, конец которой придёт в следующем куске
+    let remainingData = '';
     let lineNumber = 0;
     let importedRowCount = 0;
 
@@ -116,11 +107,9 @@ export class TSVFileReader extends EventEmitter implements FileReader {
 
       const offer = this.parseLineToOffer(row, lineNumber);
 
-      // Ждём, пока подписчик обработает строку: так база не захлебнётся,
-      // а в памяти не накопятся миллионы ещё не сохранённых предложений
       await new Promise<void>((resolve, reject) => {
         if (!this.emit('line', offer, resolve, reject)) {
-          resolve(); // на событие никто не подписан — ждать некого
+          resolve();
         }
       });
 
@@ -138,7 +127,6 @@ export class TSVFileReader extends EventEmitter implements FileReader {
       }
     }
 
-    // Последняя строка, если в конце файла нет перевода строки
     await processRow(remainingData);
 
     this.emit('end', importedRowCount);

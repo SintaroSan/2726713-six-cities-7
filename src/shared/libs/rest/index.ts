@@ -23,5 +23,8 @@ export { ValidateObjectIdMiddleware } from './middleware/validate-object-id.midd
 export { DocumentExistsMiddleware } from './middleware/document-exists.middleware.js';
 export { ValidateDtoMiddleware } from './middleware/validate-dto.middleware.js';
 export { RequireCurrentUserMiddleware } from './middleware/require-current-user.middleware.js';
-export { OBJECT_ID_PATTERN } from './const.js';
+export { UploadFileMiddleware, requireUploadedFile } from './middleware/upload-file.middleware.js';
+export type { UploadFileOptions } from './middleware/upload-file.middleware.js';
+export { OBJECT_ID_PATTERN, FILE_SIGNATURES } from './const.js';
+export type { SignedMimeType } from './const.js';
 export { USER_ID_HEADER, setCurrentUserId, getCurrentUserId, requireCurrentUserId } from './current-user.js';

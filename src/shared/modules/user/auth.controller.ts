@@ -6,7 +6,6 @@ import { UserRdo } from './rdo/user.rdo.js';
 import {
   Controller,
   HttpMethod,
-  NotFoundError,
   NotImplementedError,
   requireCurrentUserId,
   RequireCurrentUserMiddleware,
@@ -18,7 +17,6 @@ import { Logger } from '../../libs/logger/index.js';
 import { Component } from '../../types/index.js';
 import { mapToResponse } from '../../helpers/index.js';
 
-// Вход и проверка состояния (ТЗ 5.9, 5.11). Токены появятся вместе с авторизацией (модуль 8)
 @injectable()
 export class AuthController extends Controller {
   constructor(
@@ -42,7 +40,6 @@ export class AuthController extends Controller {
     });
   }
 
-  // Email и пароль уже проверяются; выдача токена — в модуле авторизации
   public async login(req: Request<unknown, unknown, LoginUserDto>): Promise<void> {
     const user = await this.userService.verifyPassword(req.body.email, req.body.password, this.config.get('SALT'));
 
@@ -53,14 +50,8 @@ export class AuthController extends Controller {
     throw new NotImplementedError('Token issuing will be available after authorization is implemented');
   }
 
-  // Текущий пользователь (пока — по заголовку X-User-Id)
   public async show(req: Request, res: Response): Promise<void> {
     const user = await this.userService.findById(requireCurrentUserId(req));
-
-    if (!user) {
-      throw new NotFoundError('Current user not found');
-    }
-
     this.ok(res, mapToResponse(UserRdo, user));
   }
 }

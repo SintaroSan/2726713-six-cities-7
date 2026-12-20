@@ -7,19 +7,14 @@ import { Route } from '../types/route.interface.js';
 import { toRequestHandler } from '../middleware/to-request-handler.js';
 import { Logger } from '../../logger/index.js';
 
-// Основа для контроллеров всех ресурсов: регистрация маршрутов и типовые ответы
 @injectable()
 export abstract class Controller implements HttpController {
-  // mergeParams: контроллер, подключённый по адресу с параметром (/offers/:offerId/comments),
-  // видит этот параметр в req.params
   public readonly router: Router = Router({ mergeParams: true });
 
   constructor(
     protected readonly logger: Logger
   ) {}
 
-  // Сначала middleware маршрута (по порядку), затем обработчик.
-  // asyncHandler передаёт ошибку из async-функции в next(), то есть в фильтр исключений
   protected addRoute(route: Route): void {
     const middlewareHandlers = (route.middlewares ?? []).map(toRequestHandler);
 
@@ -39,7 +34,6 @@ export abstract class Controller implements HttpController {
     this.send(res, StatusCodes.CREATED, data);
   }
 
-  // 204 — ответ без тела
   protected noContent(res: Response): void {
     res.status(StatusCodes.NO_CONTENT).end();
   }

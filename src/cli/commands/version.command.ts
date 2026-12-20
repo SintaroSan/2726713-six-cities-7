@@ -7,7 +7,6 @@ type PackageJSONConfig = {
   version: string;
 };
 
-// Проверяем, что из package.json пришёл объект с полем version
 function isPackageJSONConfig(value: unknown): value is PackageJSONConfig {
   return (
     typeof value === 'object' &&

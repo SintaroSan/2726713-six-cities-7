@@ -15,7 +15,6 @@ import {
   DocumentExistsMiddleware,
   ForbiddenError,
   HttpMethod,
-  NotFoundError,
   requireCurrentUserId,
   RequireCurrentUserMiddleware,
   ValidateDtoMiddleware,
@@ -73,7 +72,6 @@ export class OfferController extends Controller {
     });
   }
 
-  // limit необязателен; если передан — целое число больше 0
   private parseLimit(limit?: string): number | undefined {
     if (limit === undefined) {
       return undefined;
@@ -88,23 +86,12 @@ export class OfferController extends Controller {
     return parsedLimit;
   }
 
-  // Редактировать и удалять можно только своё предложение (ТЗ 5.2.3, 5.3.2)
   private checkAuthor(offer: DocumentType<OfferEntity>, userId: string): void {
     const authorId = isDocument(offer.authorId) ? offer.authorId.id : String(offer.authorId);
 
     if (authorId !== userId) {
       throw new ForbiddenError(`Offer ${offer.id} belongs to another user`);
     }
-  }
-
-  private async findOfferOrThrow(offerId: string): Promise<DocumentType<OfferEntity>> {
-    const offer = await this.offerService.findById(offerId);
-
-    if (!offer) {
-      throw new NotFoundError(`Offer ${offerId} not found`);
-    }
-
-    return offer;
   }
 
   public async index(req: Request<unknown, unknown, unknown, OffersQuery>, res: Response): Promise<void> {
@@ -116,38 +103,32 @@ export class OfferController extends Controller {
   public async create(req: Request<unknown, unknown, CreateOfferDto>, res: Response): Promise<void> {
     const authorId = requireCurrentUserId(req);
     const offer = await this.offerService.create({ ...req.body, authorId });
-    // Повторное чтение — чтобы вернуть предложение вместе с данными автора
-    const createdOffer = await this.findOfferOrThrow(offer.id);
+    const createdOffer = await this.offerService.findById(offer.id);
     this.created(res, mapToResponse(OfferRdo, markFavorite(createdOffer, false)));
   }
 
   public async show(req: Request<OfferParams>, res: Response): Promise<void> {
-    const offer = await this.findOfferOrThrow(req.params.offerId);
+    const offer = await this.offerService.findById(req.params.offerId);
     const favoriteIds = await findCurrentUserFavoriteIds(req, this.userService);
     this.ok(res, mapToResponse(OfferRdo, markFavorite(offer, favoriteIds.has(offer.id))));
   }
 
   public async update(req: Request<OfferParams, unknown, UpdateOfferDto>, res: Response): Promise<void> {
     const userId = requireCurrentUserId(req);
-    this.checkAuthor(await this.findOfferOrThrow(req.params.offerId), userId);
+    this.checkAuthor(await this.offerService.findById(req.params.offerId), userId);
 
     if (Object.keys(req.body).length === 0) {
       throw new BadRequestError('Nothing to update: pass at least one field');
     }
 
     const updatedOffer = await this.offerService.updateById(req.params.offerId, req.body);
-
-    if (!updatedOffer) {
-      throw new NotFoundError(`Offer ${req.params.offerId} not found`);
-    }
-
     const favoriteIds = await this.userService.findFavoriteIds(userId);
     this.ok(res, mapToResponse(OfferRdo, markFavorite(updatedOffer, favoriteIds.has(updatedOffer.id))));
   }
 
   public async remove(req: Request<OfferParams>, res: Response): Promise<void> {
     const userId = requireCurrentUserId(req);
-    this.checkAuthor(await this.findOfferOrThrow(req.params.offerId), userId);
+    this.checkAuthor(await this.offerService.findById(req.params.offerId), userId);
     await this.offerService.deleteById(req.params.offerId);
     this.noContent(res);
   }

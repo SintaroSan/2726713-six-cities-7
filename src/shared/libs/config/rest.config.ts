@@ -12,7 +12,6 @@ export class RestConfig implements Config<RestSchema> {
   constructor(
     @inject(Component.Logger) private readonly logger: Logger
   ) {
-    // dotenv читает .env и кладёт переменные в process.env (уже заданные не перезаписывает)
     const parsedOutput = config({ quiet: true });
 
     if (parsedOutput.error) {
@@ -21,8 +20,6 @@ export class RestConfig implements Config<RestSchema> {
       this.logger.info('.env file found and successfully parsed');
     }
 
-    // Схема создана при импорте модуля, ещё до dotenv.
-    // load() заново считывает process.env, validate() проверяет формат и обязательность.
     configRestSchema.load({});
     configRestSchema.validate({ allowed: 'strict', output: (message) => this.logger.info(message) });
 

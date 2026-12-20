@@ -21,7 +21,6 @@ type OfferParams = {
   offerId: string;
 };
 
-// Подключается по адресу /offers/:offerId/comments. Комментарии можно только читать и добавлять (ТЗ 5.7.6)
 @injectable()
 export class CommentController extends Controller {
   constructor(

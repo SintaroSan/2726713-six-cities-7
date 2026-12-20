@@ -4,7 +4,6 @@ import { LocationRdo } from './location.rdo.js';
 import { UserRdo } from '../../user/rdo/user.rdo.js';
 import { Good } from '../../../types/index.js';
 
-// Полная форма предложения (ТЗ 5.5.2): поля краткой формы + остальные
 export class OfferRdo extends OfferPreviewRdo {
   @Expose()
   public description!: string;
@@ -21,7 +20,6 @@ export class OfferRdo extends OfferPreviewRdo {
   @Expose()
   public goods!: Good[];
 
-  // В документе поле называется authorId и после populate содержит пользователя
   @Expose({ name: 'authorId' })
   @Type(() => UserRdo)
   public author!: UserRdo;

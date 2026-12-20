@@ -3,6 +3,8 @@ export { CreateUserDto } from './dto/create-user.dto.js';
 export { UpdateUserDto } from './dto/update-user.dto.js';
 export { LoginUserDto } from './dto/login-user.dto.js';
 export { UserRdo } from './rdo/user.rdo.js';
+export { UserAvatarRdo } from './rdo/user-avatar.rdo.js';
+export { getAvatarUrl, isUploadedAvatar } from './avatar-path.js';
 export type { UserService } from './user-service.interface.js';
 export { DefaultUserService } from './default-user.service.js';
 export { UserController } from './user.controller.js';
