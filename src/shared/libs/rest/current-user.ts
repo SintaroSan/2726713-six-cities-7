@@ -1,8 +1,6 @@
 import { Request } from 'express';
 import { UnauthorizedError } from './errors/http-error.js';
 
-export const USER_ID_HEADER = 'X-User-Id';
-
 type AnyRequest = Request<unknown, unknown, unknown, unknown>;
 
 const currentUserIds = new WeakMap<AnyRequest, string>();
@@ -19,7 +17,7 @@ export function requireCurrentUserId(req: AnyRequest): string {
   const userId = getCurrentUserId(req);
 
   if (!userId) {
-    throw new UnauthorizedError(`Authorization required: pass the user id in the ${USER_ID_HEADER} header`);
+    throw new UnauthorizedError('Authorization required: pass the token in the Authorization header');
   }
 
   return userId;
