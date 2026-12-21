@@ -7,7 +7,7 @@ import { Logger } from '../shared/libs/logger/index.js';
 import { Config, RestSchema } from '../shared/libs/config/index.js';
 import { DatabaseClient } from '../shared/libs/database-client/index.js';
 import { ExceptionFilter, HttpController, NotFoundError, toRequestHandler } from '../shared/libs/rest/index.js';
-import { CurrentUserMiddleware, UserService } from '../shared/modules/user/index.js';
+import { AuthenticateMiddleware, AuthService } from '../shared/modules/auth/index.js';
 import { Component } from '../shared/types/index.js';
 import { getMongoURI } from '../shared/helpers/index.js';
 import { STATIC_DIRECTORY, STATIC_ROUTE, UPLOAD_ROUTE } from '../shared/const/index.js';
@@ -27,7 +27,7 @@ export class RestApplication {
     @inject(Component.AuthController) private readonly authController: HttpController,
     @inject(Component.CommentController) private readonly commentController: HttpController,
     @inject(Component.FavoriteController) private readonly favoriteController: HttpController,
-    @inject(Component.UserService) private readonly userService: UserService,
+    @inject(Component.AuthService) private readonly authService: AuthService,
   ) {}
 
   private async initDatabase(): Promise<void> {
@@ -53,7 +53,7 @@ export class RestApplication {
 
   private initMiddleware(): void {
     this.server.use(express.json());
-    this.server.use(toRequestHandler(new CurrentUserMiddleware(this.userService)));
+    this.server.use(toRequestHandler(new AuthenticateMiddleware(this.authService)));
   }
 
   private initControllers(): void {

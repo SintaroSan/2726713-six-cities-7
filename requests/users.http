@@ -2,6 +2,8 @@
 
 @userId = 000000000000000000000000
 
+@token = paste-token-here
+
 ###
 POST {{host}}/users
 Content-Type: application/json
@@ -14,8 +16,21 @@ Content-Type: application/json
 }
 
 ###
+POST {{host}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "marina@example.com",
+  "password": "marina12"
+}
+
+###
+GET {{host}}/auth/me
+Authorization: Bearer {{token}}
+
+###
 POST {{host}}/users/{{userId}}/avatar
-X-User-Id: {{userId}}
+Authorization: Bearer {{token}}
 Content-Type: multipart/form-data; boundary=AvatarFormBoundary
 
 --AvatarFormBoundary
@@ -27,7 +42,7 @@ Content-Type: image/jpeg
 
 ###
 POST {{host}}/users/{{userId}}/avatar
-X-User-Id: {{userId}}
+Authorization: Bearer {{token}}
 Content-Type: multipart/form-data; boundary=AvatarFormBoundary
 
 --AvatarFormBoundary
@@ -39,7 +54,7 @@ Content-Type: image/png
 
 ###
 POST {{host}}/users/{{userId}}/avatar
-X-User-Id: {{userId}}
+Authorization: Bearer {{token}}
 Content-Type: multipart/form-data; boundary=AvatarFormBoundary
 
 --AvatarFormBoundary
@@ -61,5 +76,5 @@ Content-Type: image/jpeg
 --AvatarFormBoundary--
 
 ###
-GET {{host}}/auth/me
-X-User-Id: {{userId}}
+GET {{host}}/users/me/favorites
+Authorization: Bearer {{token}}
