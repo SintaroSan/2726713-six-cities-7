@@ -8,13 +8,15 @@ export function getRandomItem<T>(items: T[]): T {
 
 export function getRandomItems<T>(items: T[], count = generateRandomValue(1, items.length)): T[] {
   const shuffledItems = [...items];
+  const resultLength = Math.min(count, shuffledItems.length);
 
-  for (let i = shuffledItems.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
+  for (let i = 0; i < resultLength; i++) {
+    const j = i + Math.floor(Math.random() * (shuffledItems.length - i));
     [shuffledItems[i], shuffledItems[j]] = [shuffledItems[j], shuffledItems[i]];
   }
 
-  return shuffledItems.slice(0, count);
+  shuffledItems.length = resultLength;
+  return shuffledItems;
 }
 
 export function getRandomBoolean(): boolean {

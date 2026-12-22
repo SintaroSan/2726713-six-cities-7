@@ -50,9 +50,3 @@ export class ConflictError extends HttpError {
     super(StatusCodes.CONFLICT, ErrorType.Conflict, message);
   }
 }
-
-export class NotImplementedError extends HttpError {
-  constructor(message: string) {
-    super(StatusCodes.NOT_IMPLEMENTED, ErrorType.Common, message);
-  }
-}

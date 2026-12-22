@@ -2,6 +2,7 @@ import { once } from 'node:events';
 import { mkdir } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import express, { Express, NextFunction, Request, Response } from 'express';
+import cors from 'cors';
 import { inject, injectable } from 'inversify';
 import { Logger } from '../shared/libs/logger/index.js';
 import { Config, RestSchema } from '../shared/libs/config/index.js';
@@ -11,6 +12,7 @@ import { AuthenticateMiddleware, AuthService } from '../shared/modules/auth/inde
 import { Component } from '../shared/types/index.js';
 import { getMongoURI } from '../shared/helpers/index.js';
 import { STATIC_DIRECTORY, STATIC_ROUTE, UPLOAD_ROUTE } from '../shared/const/index.js';
+import { CORS_ORIGIN_SEPARATOR } from './rest.constant.js';
 
 @injectable()
 export class RestApplication {
@@ -51,6 +53,12 @@ export class RestApplication {
     this.logger.info(`Uploaded files: ${uploadDirectory} → ${UPLOAD_ROUTE}`);
   }
 
+  private initCors(): void {
+    const allowedOrigins = this.config.get('CORS_ORIGIN').trim().split(CORS_ORIGIN_SEPARATOR);
+    this.server.use(cors({ origin: allowedOrigins }));
+    this.logger.info(`CORS allowed origins: ${allowedOrigins.join(', ')}`);
+  }
+
   private initMiddleware(): void {
     this.server.use(express.json());
     this.server.use(toRequestHandler(new AuthenticateMiddleware(this.authService)));
@@ -87,6 +95,9 @@ export class RestApplication {
     this.logger.info('Init database…');
     await this.initDatabase();
     this.logger.info('Init database completed');
+
+    this.initCors();
+    this.logger.info('CORS registered');
 
     await this.initStaticFiles();
     this.logger.info('Static files registered');
