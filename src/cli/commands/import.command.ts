@@ -1,3 +1,4 @@
+import { randomBytes } from 'node:crypto';
 import chalk from 'chalk';
 import { Command } from './command.interface.js';
 import { TSVFileReader } from '../../shared/libs/file-reader/index.js';
@@ -7,11 +8,11 @@ import { DefaultUserService, UserModel, UserService } from '../../shared/modules
 import { DefaultOfferService, OfferModel, OfferService } from '../../shared/modules/offer/index.js';
 import { CommentModel } from '../../shared/modules/comment/index.js';
 import { Offer } from '../../shared/types/index.js';
+import { configStorageSchema, loadEnvironment, StorageSchema } from '../../shared/libs/config/index.js';
 import { getErrorMessage, getMongoURI } from '../../shared/helpers/index.js';
 
-const DEFAULT_USER_PASSWORD = '123456';
-
-const USAGE = '--import <path> <login> <password> <host> <port> <dbname> <salt>';
+const USAGE = '--import <filepath>';
+const MOCK_USER_PASSWORD_BYTES = 9;
 
 export class ImportCommand implements Command {
   private readonly logger: Logger;
@@ -34,10 +35,24 @@ export class ImportCommand implements Command {
     return '--import';
   }
 
+  private generatePassword(): string {
+    return randomBytes(MOCK_USER_PASSWORD_BYTES).toString('base64url');
+  }
+
+  private loadSettings(): StorageSchema | null {
+    try {
+      return loadEnvironment(configStorageSchema, this.logger);
+    } catch (error: unknown) {
+      console.error(chalk.red('Не заданы переменные окружения для подключения к базе данных (см. .env.example)'));
+      console.error(chalk.red(getErrorMessage(error)));
+      return null;
+    }
+  }
+
   private async saveOffer(offer: Offer): Promise<void> {
     const author = await this.userService.findOrCreate({
       ...offer.author,
-      password: DEFAULT_USER_PASSWORD,
+      password: this.generatePassword(),
     }, this.salt);
 
     await this.offerService.create({
@@ -73,15 +88,21 @@ export class ImportCommand implements Command {
   }
 
   public async execute(...parameters: string[]): Promise<void> {
-    const [filename, login, password, host, port, dbname, salt] = parameters;
+    const [filename] = parameters;
 
-    if (!filename || !login || !password || !host || !port || !dbname || !salt) {
-      console.error(chalk.red(`Недостаточно аргументов. Использование: ${USAGE}`));
+    if (!filename) {
+      console.error(chalk.red(`Не указан путь к файлу. Использование: ${USAGE}`));
       return;
     }
 
-    this.salt = salt;
-    const uri = getMongoURI(login, password, host, port, dbname);
+    const settings = this.loadSettings();
+
+    if (!settings) {
+      return;
+    }
+
+    this.salt = settings.SALT;
+    const uri = getMongoURI(settings.DB_USER, settings.DB_PASSWORD, settings.DB_HOST, settings.DB_PORT, settings.DB_NAME);
 
     const fileReader = new TSVFileReader(filename.trim());
     fileReader.on('line', this.onImportedOffer);

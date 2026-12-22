@@ -8,7 +8,7 @@ import {
   VersionCommand,
 } from './cli/index.js';
 
-function bootstrap() {
+async function bootstrap(): Promise<void> {
   const cliApplication = new CLIApplication();
 
   cliApplication.registerCommands([
@@ -18,7 +18,7 @@ function bootstrap() {
     new GenerateCommand(),
   ]);
 
-  cliApplication.processCommand(process.argv);
+  await cliApplication.processCommand(process.argv);
 }
 
-bootstrap();
+await bootstrap();

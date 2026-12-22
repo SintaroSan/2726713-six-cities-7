@@ -13,7 +13,6 @@ export {
   ForbiddenError,
   NotFoundError,
   ConflictError,
-  NotImplementedError,
 } from './errors/http-error.js';
 export type { ExceptionFilter } from './exception-filter/exception-filter.interface.js';
 export { AppExceptionFilter } from './exception-filter/app-exception-filter.js';

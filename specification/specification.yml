@@ -772,9 +772,17 @@ components:
         previewImage:
           type: string
         rating:
-          type: number
+          $ref: '#/components/schemas/OfferRating'
         commentsCount:
           type: integer
+
+    OfferRating:
+      type: number
+      minimum: 0
+      maximum: 5
+      description: >-
+        Средняя оценка по комментариям, 1–5 с одним знаком после запятой.
+        0 — оценок ещё нет (у нового предложения до первого комментария).
 
     Offer:
       type: object
@@ -822,7 +830,7 @@ components:
         isFavorite:
           type: boolean
         rating:
-          type: number
+          $ref: '#/components/schemas/OfferRating'
         type:
           $ref: '#/components/schemas/OfferType'
         bedrooms:

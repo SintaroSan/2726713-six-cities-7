@@ -7,6 +7,8 @@ const COLUMNS_COUNT = 20;
 
 const CHUNK_SIZE = 16 * 1024;
 
+const LIST_ITEM_PATTERN = /[^;\s](?:[^;]*[^;\s])?/g;
+
 export class TSVFileReader extends EventEmitter implements FileReader {
   constructor(
     private readonly filename: string
@@ -69,10 +71,7 @@ export class TSVFileReader extends EventEmitter implements FileReader {
   }
 
   private parseList(value: string): string[] {
-    return value
-      .split(';')
-      .map((item) => item.trim())
-      .filter((item) => item.length > 0);
+    return value.match(LIST_ITEM_PATTERN) ?? [];
   }
 
   private parseBoolean(value: string): boolean {

@@ -8,7 +8,7 @@ import { createAuthContainer } from './shared/modules/auth/index.js';
 import { Logger } from './shared/libs/logger/index.js';
 import { Component } from './shared/types/index.js';
 
-async function bootstrap() {
+async function bootstrap(): Promise<void> {
   const container = new Container();
   container.load(
     createRestApplicationContainer(),
@@ -29,4 +29,4 @@ async function bootstrap() {
   }
 }
 
-bootstrap();
+await bootstrap();
