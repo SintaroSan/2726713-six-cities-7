@@ -21,34 +21,27 @@
       "Небольшой семейный отель на тихой улице. Каждое утро свежая выпечка, по вечерам — чай в библиотеке."
     ],
     "previewImages": [
-      "https://example.com/img/preview-1.jpg",
-      "https://example.com/img/preview-2.jpg",
-      "https://example.com/img/preview-3.jpg",
-      "https://example.com/img/preview-4.jpg",
-      "https://example.com/img/preview-5.jpg",
-      "https://example.com/img/preview-6.jpg",
-      "https://example.com/img/preview-7.jpg",
-      "https://example.com/img/preview-8.jpg"
+      "http://localhost:3000/img/apartment-01.jpg",
+      "http://localhost:3000/img/apartment-02.jpg",
+      "http://localhost:3000/img/apartment-03.jpg",
+      "http://localhost:3000/img/room.jpg",
+      "http://localhost:3000/img/apartment-small-04.jpg"
     ],
     "images": [
-      "https://example.com/img/photo-1.jpg",
-      "https://example.com/img/photo-2.jpg",
-      "https://example.com/img/photo-3.jpg",
-      "https://example.com/img/photo-4.jpg",
-      "https://example.com/img/photo-5.jpg",
-      "https://example.com/img/photo-6.jpg",
-      "https://example.com/img/photo-7.jpg",
-      "https://example.com/img/photo-8.jpg",
-      "https://example.com/img/photo-9.jpg",
-      "https://example.com/img/photo-10.jpg",
-      "https://example.com/img/photo-11.jpg",
-      "https://example.com/img/photo-12.jpg"
+      "http://localhost:3000/img/apartment-01.jpg",
+      "http://localhost:3000/img/apartment-02.jpg",
+      "http://localhost:3000/img/apartment-03.jpg",
+      "http://localhost:3000/img/room.jpg",
+      "http://localhost:3000/img/studio-01.jpg",
+      "http://localhost:3000/img/studio-photos.jpg",
+      "http://localhost:3000/img/apartment-small-04.jpg",
+      "http://localhost:3000/img/amsterdam.jpg"
     ],
     "users": [
       {
         "name": "Анна",
         "email": "anna@example.com",
-        "avatarPath": "https://example.com/img/avatar-anna.jpg",
+        "avatarPath": "http://localhost:3000/img/avatar-angelina.jpg",
         "type": "pro"
       },
       {
@@ -59,13 +52,13 @@
       {
         "name": "Angelina",
         "email": "angelina@example.com",
-        "avatarPath": "https://example.com/img/avatar-angelina.jpg",
+        "avatarPath": "http://localhost:3000/img/avatar-angelina.jpg",
         "type": "pro"
       },
       {
         "name": "Max",
         "email": "max@example.com",
-        "avatarPath": "https://example.com/img/avatar-max.jpg",
+        "avatarPath": "http://localhost:3000/img/avatar-max.jpg",
         "type": "regular"
       },
       {
@@ -76,7 +69,7 @@
       {
         "name": "Pierre",
         "email": "pierre@example.com",
-        "avatarPath": "https://example.com/img/avatar-pierre.jpg",
+        "avatarPath": "http://localhost:3000/img/avatar-max.jpg",
         "type": "pro"
       }
     ]
